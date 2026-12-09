@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .brand{display:flex;align-items:center;gap:12px;flex:1;text-align:left;padding:0;color:inherit;border-radius:12px}
 .hlogo{width:52px;height:auto;flex:none}
 @media(max-width:440px){.top .wrap{gap:8px}.top h1{font-size:24px;white-space:nowrap}.hlogo{width:42px}.sync{font-size:12px;padding:4px 8px}}
+@media(max-width:400px){.top h1{font-size:21px}.top h1 small{font-size:12px}.brand{gap:8px;min-width:0}.sync{font-size:11px;padding:3px 7px}}
 .top h1 small{display:block;font:600 13px Archivo,sans-serif;opacity:.75;margin-top:4px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--hink) 0 28px,transparent 28px 48px)}
 .sync{font-size:13px;font-weight:600;background:rgba(127,127,127,.16);border-radius:99px;padding:5px 10px;white-space:nowrap}
@@ -104,6 +105,39 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .watch span{flex:1 1 200px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .warn{color:light-dark(#b3261e,#ff8a80);font-weight:700}
+.hero{min-height:calc(100vh - 210px);min-height:calc(100svh - 210px - env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
+.hero-top p{margin:0}.hero-top h2{font-size:clamp(30px,9vw,44px);overflow-wrap:anywhere}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);flex:none}
+.iconbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.hero-art{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:180px;position:relative}
+.hero-art img{width:min(70vw,290px,38vh);height:auto;filter:drop-shadow(0 14px 24px rgba(0,0,0,.12))}
+.hero-art img.small{width:min(44vw,170px,24vh)}
+.livebox{background:var(--asph);color:#fff;border-radius:18px;padding:12px 16px;font-weight:800;width:100%;max-width:420px}
+.livedot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:4px;animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.25}}
+.livescores{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}.livescores span{display:flex;flex-direction:column;font-weight:600;font-size:14px;color:#cfd0d4}.livescores b{font:400 28px 'Archivo Black';color:var(--y);line-height:1.1}
+.hero-cta p{text-align:center;margin:8px 0 0;font-size:14px}
+:root:not([data-theme=light]) .btn.y{background:var(--y);color:var(--asph)}
+:root:not([data-theme=light]) .btn.r{background:var(--red);color:#fff}
+.playbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;font-size:21px;box-shadow:0 8px 0 var(--asph);transition:transform .1s,box-shadow .1s}
+.playbtn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--asph)}.playbtn svg{width:22px;height:22px;fill:currentColor}
+.cue{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px auto 0;color:var(--mute);font-weight:700;font-size:14px;min-height:52px;transition:opacity .25s}
+.cue svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.cue-alert{color:var(--ink);background:var(--y);color:var(--asph);border-radius:99px;padding:3px 12px}
+body.scrolled .cue{opacity:0;pointer-events:none}
+#more{scroll-margin-top:16px;padding-top:8px}
+.panel{padding:22px 0;border-top:1px solid var(--line)}.panel:first-child{border-top:0}
+.panel h3{font-size:22px;margin-bottom:4px}.panel>p.muted{margin:0 0 12px;font-size:15px}
+.panel.hi{background:var(--card);border:2px dashed var(--y);border-radius:18px;padding:18px;margin-bottom:10px}
+.avatars{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 6px}
+.av{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;position:relative;min-width:56px}
+.av i{font-style:normal;width:44px;height:44px;border-radius:50%;background:var(--y);color:var(--asph);display:grid;place-items:center;font:400 20px 'Archivo Black';border:2px solid var(--asph)}
+.av small{color:var(--mute);font-weight:600;font-size:11px;margin-top:-3px}
+.av .x{position:absolute;top:-6px;right:0;width:24px;height:24px;min-height:0;border-radius:50%;background:var(--asph);color:#fff;font-weight:800;line-height:1;padding:0}
+.plist{list-style:none;margin:0 0 12px;padding:0}.plist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.plist li:last-child{border-bottom:0}.plist .push{flex:1}.plist .link.small{margin-left:auto}
+.link.small{font-size:14px;min-height:36px}
+.foot{text-align:center;margin:8px 0 24px}
 .homehead h2{font-size:clamp(28px,8vw,38px);margin-top:2px;overflow-wrap:anywhere}
 .namerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.editname{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;font-weight:800}.editname svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .live{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--y)}
@@ -428,33 +462,38 @@ function vProfile(){
  ${seg}${body}
  <section class="sec" style="margin-top:28px"><h2>Account</h2><div class="card row" style="justify-content:space-between"><button class="btn ghost" data-act="obOpen">How Punch Buggy works</button><button class="btn ghost" data-act="signOut">Sign out</button></div></section>`;
 }
+let gform='create';
 function vHome(){
  const g=active(),owner=H.owner===me.uid;
  const members=Object.entries(H.memberNames||{}).filter(([id])=>(H.members||[]).includes(id));
- const unlinked=S.roster.filter(p=>!p.uid);
+ const unlinked=S.roster.filter(p=>!p.uid),needLink=!myPlayer();
  const others=groups.filter(x=>x.id!==H.id);
- return `<section class="sec homehead"><p class="muted" style="margin:0">Hi ${esc(first())}, you're playing in</p><div class="namerow"><h2>${esc(H.name)}</h2><button class="btn ghost editname" data-act="renameH" aria-label="Rename this group"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Rename</button></div></section>
- ${g?`<section class="sec card live"><div><b>Game in progress</b><p class="muted" style="margin:2px 0 0">${g.players.map(id=>esc(nameOf(id,g))+' '+score(g,id)).join(' · ')}</p></div><button class="btn y" data-tab="play">Back to the game</button></section>`
-   :`<section class="sec"><button class="btn y wide" data-tab="play">Start a game</button><p class="muted" style="text-align:center;margin:8px 0 0;font-size:14px">You need at least 2 players.</p></section>`}
- ${myPlayer()?'':`<section class="sec card pick"><h3 class="h3">Which player are you?</h3><p class="muted" style="margin:4px 0 10px;font-size:15px">Link yourself so your points and achievements follow your account.</p><div class="row">${unlinked.map(p=>`<button class="btn ghost" data-act="linkMe" data-id="${esc(p.id)}"><span class="dot" style="background:${esc(p.color)}"></span>&nbsp;${esc(p.name)}</button>`).join('')}<button class="btn" data-act="addMe">I'm new: add me as ${esc(first())}</button></div></section>`}
- <section class="sec"><h2>Invite friends</h2><div class="card">
-  <p class="muted" style="margin:0 0 10px;font-size:15px">They open this app, sign in, tap <b>Join a group</b> and enter this code. They're added as a player automatically.</p>
-  <div class="row"><div class="codebox" id="codeTx">${esc(H.inviteCode||'——')}</div><button class="btn" data-act="copyCode">Copy</button><button class="mini" data-act="newCode">New code</button></div>
-  <p style="margin:16px 0 4px;font-weight:800">In this group</p>
-  <ul class="feed" style="margin:0">${members.map(([id,nm])=>`<li><span class="dot" style="background:var(--y);border:2px solid var(--asph)"></span><span><b>${esc(nm)}</b>${id===me.uid?' (you)':''}${id===H.owner?' · owner':''}</span>${owner&&id!==me.uid?`<button class="mini" data-act="kick" data-id="${esc(id)}" style="margin-left:auto">Remove</button>`:''}</li>`).join('')}</ul>
-  <div class="row" style="margin-top:8px"><button class="mini" data-act="renameH">Rename group</button><button class="mini" data-act="leaveH">Leave group</button></div>
- </div></section>
- <section class="sec"><h2>Players</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px"><b>Guests</b> are players without the app. Send a guest their claim link: when they sign in with Google, the guest becomes their account and keeps every point.</p><div class="card glist">
-  ${S.roster.map(p=>`<div class="grow"><span><span class="dot" style="background:${esc(p.color)};display:inline-block;vertical-align:-1px"></span> <b>${esc(p.name)}</b>${p.uid===me.uid?' <span class="muted">(you)</span>':''} <span class="tag ${p.uid?'':'guest'}">${p.uid?'Has the app':'Guest'}</span></span>${p.uid?'':`<button class="btn ghost" data-act="claimLink" data-id="${esc(p.id)}" style="min-height:40px">Copy claim link</button>`}</div>`).join('')||'<p class="muted" style="margin:0">No players yet.</p>'}
-  <form class="row" id="addG"><input type="text" id="addGN" placeholder="Guest name, e.g. Grandma" maxlength="24" autocomplete="off" aria-label="Guest name"><button class="btn" type="submit" style="min-height:48px">Add guest</button></form>
- </div></section>
- <section class="sec"><h2>Your groups</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px">Each group is its own league with separate standings and Wrapped. Your <b>main</b> group is the one the app opens to.</p><div class="card glist">
-  ${[{id:H.id,name:H.name,count:members.length},...others].map(x=>`<div class="grow"><span><b>${esc(x.name)}</b><span class="muted"> · ${x.count} member${x.count===1?'':'s'}</span>${x.id===mainG?' <span class="tag main">Main</span>':''}${x.id===H.id?' <span class="tag">Playing now</span>':''}</span><span class="row" style="gap:6px">${x.id===mainG?'':`<button class="mini" data-act="setMain" data-id="${esc(x.id)}">Make main</button>`}${x.id===H.id?'':`<button class="btn ghost" data-act="switchG" data-id="${esc(x.id)}" style="min-height:40px">Switch</button>`}</span></div>`).join('')}
- </div></section>
- ${vGroupForms(false)}
-`;
+ const ini=s=>esc(String(s||'?').trim().slice(0,1).toUpperCase());
+ return `<section class="hero" aria-label="${esc(H.name)}">
+  <div class="hero-top"><p class="muted">Hi ${esc(first())}, you're playing in</p>
+   <div class="namerow"><h2>${esc(H.name)}</h2><button class="iconbtn" data-act="renameH" aria-label="Rename this group"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button></div></div>
+  <div class="hero-art">${g?`<div class="livebox"><span class="livedot"></span> Game in progress<div class="livescores">${g.players.map(id=>`<span><b>${score(g,id)}</b>${esc(nameOf(id,g))}</span>`).join('')}</div></div>`:''}<img src="logo.svg" alt="" class="${g?'small':''}"></div>
+  <div class="hero-cta"><button class="btn y wide playbtn" data-tab="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>${g?'Back to the game':'Start a game'}</button>
+   <p class="muted">${g?`${esc(g.scorerName||'Someone')} is keeping score.`:'You need at least 2 players.'}</p></div>
+  <button class="cue" data-act="toMore" aria-label="Scroll down for more">${needLink?'<span class="cue-alert">Link yourself to a player</span>':'<span>Invite friends, players and groups</span>'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+ </section>
+ <div id="more">
+ ${needLink?`<section class="panel hi"><h3>Which player are you?</h3><p class="muted">Link yourself so your points and achievements follow your account.</p><div class="row">${unlinked.map(p=>`<button class="btn ghost" data-act="linkMe" data-id="${esc(p.id)}"><span class="dot" style="background:${esc(p.color)}"></span>&nbsp;${esc(p.name)}</button>`).join('')}<button class="btn" data-act="addMe">I'm new: add me as ${esc(first())}</button></div></section>`:''}
+ <section class="panel"><h3>Invite friends</h3><p class="muted">They sign in, tap <b>Join a group</b> and enter this code.</p>
+  <div class="row"><div class="codebox" id="codeTx">${esc(H.inviteCode||'——')}</div><button class="btn" data-act="copyCode">Copy</button></div>
+  <div class="avatars">${members.map(([id,nm])=>`<span class="av" title="${esc(nm)}"><i>${ini(nm)}</i>${esc(String(nm).split(' ')[0])}${id===H.owner?'<small>owner</small>':''}${owner&&id!==me.uid?`<button class="x" data-act="kick" data-id="${esc(id)}" aria-label="Remove ${esc(nm)}">×</button>`:''}</span>`).join('')}</div>
+  <button class="link small" data-act="newCode">Make a new code</button></section>
+ <section class="panel"><h3>Players</h3><p class="muted">Guests are players without the app. Send them a claim link to make it theirs.</p>
+  <ul class="plist">${S.roster.map(p=>`<li><span class="dot" style="background:${esc(p.color)}"></span><b>${esc(p.name)}</b>${p.uid===me.uid?'<span class="muted">you</span>':''}<span class="tag ${p.uid?'':'guest'}">${p.uid?'App':'Guest'}</span>${p.uid?'':`<button class="link small" data-act="claimLink" data-id="${esc(p.id)}">Claim link</button>`}</li>`).join('')||'<li class="muted">No players yet.</li>'}</ul>
+  <form class="row" id="addG"><input type="text" id="addGN" placeholder="Add a guest, e.g. Grandma" maxlength="24" autocomplete="off" aria-label="Guest name"><button class="btn" type="submit" style="min-height:48px">Add</button></form></section>
+ <section class="panel"><h3>Your groups</h3><p class="muted">Each group is its own league. Your main group is the one the app opens to.</p>
+  <ul class="plist">${[{id:H.id,name:H.name,count:members.length},...others].map(x=>`<li><b>${esc(x.name)}</b><span class="muted">${x.count}</span>${x.id===mainG?'<span class="tag main">Main</span>':''}${x.id===H.id?'<span class="tag">Now</span>':''}<span class="push"></span>${x.id===mainG?'':`<button class="link small" data-act="setMain" data-id="${esc(x.id)}">Make main</button>`}${x.id===H.id?'':`<button class="btn ghost" data-act="switchG" data-id="${esc(x.id)}" style="min-height:40px">Switch</button>`}</li>`).join('')}</ul>
+  <div class="seg" style="margin-top:14px"><button data-act="gform" data-f="create" class="${gform==='create'?'on':''}">New group</button><button data-act="gform" data-f="join" class="${gform==='join'?'on':''}">Join with a code</button></div>
+  ${gform==='create'?`<p class="muted" style="margin-top:10px">A new group starts its own league with fresh standings.</p><form class="row" id="newH"><input type="text" id="hName" maxlength="48" placeholder="e.g. Summer road trip" aria-label="Group name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Create</button></form>`
+   :`<p class="muted" style="margin-top:10px">Ask someone in the group for their 6-letter code.</p><form class="row" id="joinH"><input type="text" id="hCode" maxlength="8" placeholder="e.g. K7P2QM" autocapitalize="characters" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.1em"><button class="btn" type="submit" style="min-height:48px" ${busy?'disabled':''}>Join</button></form>`}</section>
+ <p class="foot"><button class="link small" data-act="renameH">Rename group</button> · <button class="link small" data-act="leaveH">Leave group</button></p>
+ </div>`;
 }
-
 /* ---------- play ---------- */
 function vSetup(){
  const R=S.roster;
@@ -642,7 +681,7 @@ function render(){
  const fa=document.activeElement,keep=fa&&fa.id&&fa.tagName==='INPUT'&&$('#main').contains(fa)?{id:fa.id,v:fa.value,s:fa.selectionStart}:null;
  const g=inApp&&active();
  $('#demoBar').hidden=!demo||!inApp;
- $('nav.tabs').hidden=!inApp;document.body.classList.toggle('gate',!inApp);
+ $('nav.tabs').hidden=!inApp;document.body.classList.toggle('gate',!inApp);document.body.classList.toggle('scrolled',scrollY>40);
  $('#sub').textContent=g?(g.scorer===me.uid?'Game on. You\'re the scorekeeper.':'Game on. Watching live.'):'Spot it. Shout it. Score it.';
  syncLabel();
  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
@@ -707,6 +746,8 @@ const A={
  wmonth:el=>{wmonth=+el.dataset.k;slide=0;render()},
  linkMe:el=>{const id=el.dataset.id;setRoster(S.roster.map(p=>p.id===id?{...p,uid:me.uid}:(p.uid===me.uid?{...p,uid:null}:p)));toast('<b>Linked</b>Your points now follow your account.');render()},
  addMe:()=>{setRoster([...S.roster,{id:newId(),uid:me.uid,name:first().slice(0,24),color:COLORS[S.roster.length%COLORS.length]}]);render()},
+ gform:el=>{gform=el.dataset.f;render()},
+ toMore:()=>{const m=document.getElementById('more');if(m)m.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})},
  ptab:el=>{ptab=el.dataset.p;if(ptab==='awards'){const P=myPlayer();if(P)who=P.id}slide=0;render()},
  claimLink:async el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p||!H.inviteCode)return;
   const url=location.origin+location.pathname+'#claim='+H.inviteCode+'.'+p.id;
@@ -739,6 +780,7 @@ document.addEventListener('click',e=>{
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true;const s=e.target.closest('.sugg');if(s){const i=$('#hn');if(i){i.value=s.dataset.s;i.focus()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true;if(tab==='wrapped'&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){if(e.key==='ArrowRight')go(slide+1);if(e.key==='ArrowLeft')go(slide-1)}});
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>40),{passive:true});
 setInterval(()=>{if(auth==='in'&&tab==='play'&&active()&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
 const confirmLeaveGame=()=>true;
 applyTheme();render();obStart();
