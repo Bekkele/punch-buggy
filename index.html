@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Punch Buggy</title>
+<meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Punch Buggy">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful, road-trip banter — big type, fast taps.
+   IDEA: a yellow highway sign and a dashboard tally counter.
+   PICTURE: the live scoreboard itself, with drawn yellow vehicles as buttons.
+   COLOUR/TYPE: sign yellow, asphalt ink, punch red; Archivo Black over Archivo.
+   LAYOUT: one phone column, sticky bottom nav, cards stacked. */
+:root{color-scheme:light dark;--y:#ffd21f;--y2:#ffe46b;--asph:#17181c;--red:#e8432e;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#17181c,#f4f2ea);--card:light-dark(#f4f3ef,#1d1f25);--line:light-dark(#e2e0d8,#2e3139);--mute:light-dark(#5c5e66,#a4a6ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="i-car" viewBox="0 0 64 40"><path d="M5 29V25Q5 21 10 20L15 13Q17 10 22 10H38Q43 10 46 14L51 20Q59 21 59 26V29Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 19L23 13H31V19ZM34 19V13H40Q42 13 43 15L46 19Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="18" cy="30" r="5.5" fill="#17181c"/><circle cx="46" cy="30" r="5.5" fill="#17181c"/><circle cx="18" cy="30" r="2" fill="#ddd"/><circle cx="46" cy="30" r="2" fill="#ddd"/></symbol>
+  <symbol id="i-beetle" viewBox="0 0 64 40"><path d="M5 30Q4 23 12 21Q17 7 32 7Q47 7 52 21Q60 23 59 30Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 21Q22 12 31 11V21ZM34 21V11Q42 12 45 21Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="17" cy="30" r="5.5" fill="#17181c"/><circle cx="47" cy="30" r="5.5" fill="#17181c"/><circle cx="17" cy="30" r="2" fill="#ddd"/><circle cx="47" cy="30" r="2" fill="#ddd"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 64 40"><path d="M3 6H37V30H3Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 13H49L58 22V30H37Z" fill="var(--y2)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 16H48L53 22H41Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="13" cy="31" r="5" fill="#17181c"/><circle cx="48" cy="31" r="5" fill="#17181c"/><circle cx="13" cy="31" r="1.8" fill="#ddd"/><circle cx="48" cy="31" r="1.8" fill="#ddd"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 64 40"><path d="M4 21Q4 17 10 17H50Q60 17 61 21Q60 25 50 25H10Q4 25 4 21Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5"/><path d="M26 17L36 3H42L37 17ZM26 25L36 38H42L37 25ZM8 17L5 9H10L15 17Z" fill="var(--y2)" stroke="#17181c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="52" cy="21" r="2" fill="#9ad3f0" stroke="#17181c" stroke-width="1.5"/></symbol>
+ </defs>
+</svg>
+
+<style>
+.top{background:var(--y);color:var(--asph);position:relative;overflow:hidden}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px 18px}
+.top h1{font-size:30px;flex:1}
+.top h1 small{display:block;font:600 13px Archivo,sans-serif;opacity:.75;margin-top:4px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--asph) 0 28px,transparent 28px 48px)}
+.sync{font-size:13px;font-weight:600;background:rgba(23,24,28,.1);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.demo{background:var(--red);color:#fff;font-size:14px;font-weight:600}
+.demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:4px}
+.demo button{background:rgba(255,255,255,.2);padding:0 12px;min-height:36px}
+</style>
+<header class="top"><div class="wrap"><h1>Punch Buggy<small id="sub">Spot it. Shout it. Score it.</small></h1><button class="sync" id="sync" style="min-height:32px">On this phone</button></div></header>
+<div class="demo" id="demoBar" hidden><div class="wrap"><span>Showing sample data</span><button data-act="demoOff">Exit sample</button></div></div>
+
+<style>
+main{padding-top:18px}
+.sec{margin-bottom:26px}
+.sec>h2{font-size:22px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.muted{color:var(--mute)}
+.btn{background:var(--asph);color:#fff;font-weight:800;padding:0 18px;border-radius:14px}
+:root:not([data-theme=light]) .btn{background:light-dark(var(--asph),#f4f2ea);color:light-dark(#fff,#17181c)}
+.btn.y{background:var(--y);color:var(--asph)}.btn.r{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.wide{width:100%;min-height:58px;font-size:19px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:0 14px;font-size:16px}
+.chip{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--bg)}
+.chip.on{border-color:var(--asph);box-shadow:inset 0 0 0 1px var(--asph)}
+:root:not([data-theme=light]) .chip.on{border-color:light-dark(var(--asph),var(--y));box-shadow:none}
+.chip .nm{flex:1;font-weight:800;text-align:left;min-height:44px;display:flex;align-items:center;gap:10px}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-weight:800}
+.chip.on .chk{background:var(--y);border-color:var(--asph);color:var(--asph)}
+.mini{font-size:14px;font-weight:600;padding:0 10px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{font-weight:800}.seg .on{background:var(--y);color:var(--asph)}
+.rules{display:grid;gap:8px}
+.rule{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px}
+.rule svg{width:64px;height:40px}
+.rule b{display:block}.pts{font-family:"Archivo Black";font-size:22px;white-space:nowrap}
+</style>
+<main class="wrap" id="main"></main>
+
+<style>
+.game-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.game-h h2{font-size:26px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px;border-left:8px solid var(--c)}
+.pl-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pl-h .nm{font-weight:800;font-size:19px;flex:1;overflow-wrap:anywhere}
+.pl-h .sc{font-family:"Archivo Black";font-size:clamp(34px,10vw,46px);line-height:1}
+.crown{background:var(--y);color:var(--asph);font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.act{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;min-height:76px;transition:transform .08s}
+.act:active{transform:scale(.94);background:var(--y)}
+.act svg{width:100%;max-width:58px;height:34px}
+.act span{font-size:13px;font-weight:800;line-height:1.1;margin-top:2px}
+.act em{font-style:normal;font-size:12px;color:var(--mute)}
+.pop{animation:pop .45s ease-out}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18);color:var(--red)}100%{transform:scale(1)}}
+.feed{list-style:none;padding:0;margin:0}.feed li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed svg{width:40px;height:25px;flex:none}.feed time{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.bar2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+</style>
+
+<style>
+.ysel{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.ysel button{flex:none;padding:0 16px;border:2px solid var(--line);font-weight:800}.ysel .on{background:var(--y);color:var(--asph);border-color:var(--y)}
+.lb{display:grid;gap:10px}
+.lbr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center}
+.lbr .rk{font-family:"Archivo Black";font-size:20px;text-align:center}
+.lbr .nm{font-weight:800;overflow-wrap:anywhere}
+.track{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:5px}
+.track i{display:block;height:100%;border-radius:6px}
+.lbr .v{text-align:right;font-family:"Archivo Black";font-size:22px;white-space:nowrap}
+.lbr .v small{display:block;font:600 12px Archivo;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi .big{font-size:30px}.kpi div:last-child{font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+.hist{display:grid;gap:8px}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.hg .d{font-weight:800}.hg .s{grid-column:1/-1;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.empty{text-align:center;padding:28px 16px}
+.empty svg{width:120px;height:75px}
+</style>
+
+<style>
+.pchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.pchips button{flex:none;display:flex;align-items:center;gap:8px;padding:0 14px;border:2px solid var(--line);font-weight:800}
+.pchips .on{border-color:var(--ink)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{border-radius:18px;padding:14px 12px;background:var(--card);border:1px solid var(--line);text-align:center}
+.bd .medal{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
+.bd .medal svg{width:46px;height:29px;filter:grayscale(1);opacity:.45}
+.bd.got{background:var(--y);color:var(--asph);border-color:var(--y)}
+.bd.got .medal{background:var(--asph)}.bd.got .medal svg{filter:none;opacity:1}
+.bd b{display:block;font-size:16px}.bd p{margin:4px 0 0;font-size:13px;line-height:1.35}
+.bd .when{font-size:12px;font-weight:800;margin-top:6px}
+</style>
+
+<style>
+.wr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;border-radius:24px}
+.wr::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;min-height:min(560px,72vh);border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;background:var(--y);color:var(--asph)}
+.sl.k{background:var(--asph);color:#fff}.sl.r{background:var(--red);color:#fff}.sl.b{background:#2f6fe4;color:#fff}
+:root:not([data-theme=light]) .sl.k{background:light-dark(var(--asph),#24262d)}
+.sl .eb{font-weight:800;font-size:15px;opacity:.85}
+.sl h3{font-size:clamp(30px,8vw,44px);margin:10px 0}
+.sl .hero{font-family:"Archivo Black";font-size:clamp(68px,24vw,128px);line-height:.9}
+.sl p{font-size:17px;margin:0}
+.sl .art{position:absolute;right:-30px;bottom:-12px;width:240px;height:150px;opacity:.22;pointer-events:none}
+.sl .art.on{opacity:1;position:static;width:100%;max-width:260px;height:auto;margin:0 auto}
+.mb{display:flex;align-items:flex-end;gap:4px;height:130px}
+.mb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:11px;font-weight:800}
+.mb i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:currentColor;min-height:3px}
+.sl ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.sl li{display:flex;justify-content:space-between;gap:10px;font-size:18px;font-weight:800;border-bottom:2px solid rgba(255,255,255,.2);padding-bottom:8px}
+.sl.y li{border-color:rgba(23,24,28,.18)}
+.sl li span:last-child{white-space:nowrap}
+.persona{padding:10px 0;border-bottom:2px solid rgba(255,255,255,.2)}.persona b{font-size:20px;display:block}
+.wnav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px}
+.wnav .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.wnav .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.wnav .dots i.on{background:var(--red)}
+</style>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;min-height:64px;color:var(--mute);border-radius:0}
+nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs .on{color:var(--ink)}nav.tabs .on svg{stroke:var(--red)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:var(--asph);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:30;width:min(92vw,420px);transition:.2s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast b{font-family:"Archivo Black";font-size:18px;display:block;color:var(--y)}
+.toast div{flex:1;font-size:14px}.toast button{background:rgba(255,255,255,.15);color:#fff;padding:0 14px;font-weight:800}
+.ov{position:fixed;inset:0;background:rgba(10,10,12,.55);z-index:40;display:grid;place-items:end center;padding:12px}
+.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:22px;padding:20px;width:min(100%,460px);max-height:86vh;overflow:auto}
+.dlg h3{font-size:24px;margin-bottom:8px}.dlg .btns{display:grid;gap:8px;margin-top:16px}
+</style>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+ <button data-tab="play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Play</button>
+ <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
+ <button data-tab="awards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Awards</button>
+ <button data-tab="wrapped"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-5-6-2s6 2 6 2c0 0 6 1 6-2s-4-2-6 2"/></svg>Wrapped</button>
+</div></nav>
+<div class="toast" id="toast" role="status"><div id="toastTx"></div><button data-act="undo">Undo</button></div>
+<div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+const T={car:{pts:1,call:'Punch buggy!',name:'Yellow car',short:'Car'},beetle:{pts:10,call:'Punch buggy!',name:'Yellow VW Beetle',short:'Beetle'},truck:{pts:1,call:'Buggy punch!',name:'Yellow commercial truck',short:'Truck'},plane:{pts:20,call:'Sky buggy!',name:'Yellow airplane',short:'Plane'}};
+const TK=Object.keys(T);
+const COLORS=['#e8432e','#2f6fe4','#1f9d6b','#9b4de0','#f08a1c','#d23c8c','#0f8fa8','#6b6f7a'];
+const MON=['J','F','M','A','M','J','J','A','S','O','N','D'];
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const ACH=[
+ {id:'first',n:'Eyes open',d:'Score your first sighting',ic:'car'},
+ {id:'beetle',n:'Beetlemania',d:'Spot a real yellow Beetle',ic:'beetle'},
+ {id:'plane',n:'Sky buggy',d:'Spot a yellow airplane',ic:'plane'},
+ {id:'hat',n:'Hat trick',d:'3 sightings within 60 seconds',ic:'car'},
+ {id:'slam',n:'Grand slam',d:'Car, Beetle, truck and plane in one game',ic:'beetle'},
+ {id:'fifty',n:'Half century',d:'50+ points in a single game',ic:'car'},
+ {id:'win',n:'First win',d:'Win a game',ic:'car'},
+ {id:'threepeat',n:'Three-peat',d:'Win 3 games in a row',ic:'beetle'},
+ {id:'comeback',n:'Comeback kid',d:'Win after trailing by 10+',ic:'truck'},
+ {id:'shutout',n:'Shutout',d:'Win while a rival scores zero',ic:'truck'},
+ {id:'convoy',n:'Convoy',d:'25 yellow trucks, all time',ic:'truck'},
+ {id:'mellow',n:'Mellow yellow',d:'100 yellow cars, all time',ic:'car'},
+ {id:'owl',n:'Night owl',d:'Score after 10 pm',ic:'car'},
+ {id:'sidewalk',n:'Sidewalk scout',d:'25 points on foot, all time',ic:'car'},
+ {id:'warrior',n:'Road warrior',d:'Play 10 games',ic:'truck'},
+ {id:'thousand',n:'Thousand club',d:'1,000 points, all time',ic:'plane'}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const ico=(t,cls='')=>`<svg class="${cls}" viewBox="0 0 64 40" aria-hidden="true"><use href="#i-${t}"/></svg>`;
+const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const fmtT=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const n=x=>x.toLocaleString();
+const LS='punchbuggy.v1';
+let S={roster:[],rosterUpdated:0,games:{}};
+try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&r.games)S=Object.assign(S,r)}catch(e){}
+let demo=null,tab='play',year=new Date().getFullYear(),who=null,mode='drive',sel=null,slide=0;
+let dirty=new Set(),rosterDirty=false,timer=null;
+const D=()=>demo||S;
+const games=(src=D())=>Object.values(src.games).filter(g=>!g.deleted).sort((a,b)=>a.start-b.start);
+const active=()=>games(S).find(g=>!g.end);
+const nameOf=(id,g)=>{const r=D().roster.find(p=>p.id===id)||S.roster.find(p=>p.id===id);return r?r.name:(g&&g.names&&g.names[id])||games().map(x=>x.names&&x.names[id]).find(Boolean)||'Former player'};
+const colorOf=id=>{const r=D().roster.find(p=>p.id===id);return r?r.color:'#6b6f7a'};
+const score=(g,id)=>g.events.reduce((s,e)=>s+(e.p===id?e.pts:0),0);
+
+function setSync(s){const el=$('#sync');el.textContent={local:'On this phone',signin:'Sign in to sync',syncing:'Syncing…',synced:'Synced',queued:'Saved · syncs later',error:'Saved on phone'}[s];el.dataset.act=s==='signin'?'signIn':''}
+function persist(){if(demo)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(flush,900)}
+function touchGame(g){g.updated=Date.now();dirty.add(g.id);persist()}
+function touchRoster(){S.rosterUpdated=Date.now();rosterDirty=true;persist()}
+/* remote = {getRoster(), getGames(), setRoster(obj), setGame(g)} supplied by the Firebase module */
+let remote=null,acct={configured:false,user:null};
+window.PB={
+ attach(r,user){remote=r;acct.user=user;connect()},
+ detach(){remote=null;acct.user=null;setSync('local');render()},
+ configured(){acct.configured=true;if(!acct.user)setSync('signin');render()},
+ authError(msg){toast('<b>Sign-in failed</b>'+esc(msg))}
+};
+function flush(){
+ if(!remote)return;
+ let pending=0;const done=()=>{if(--pending<=0)setSync(navigator.onLine===false?'queued':'synced')};
+ if(rosterDirty){rosterDirty=false;pending++;remote.setRoster({players:JSON.parse(JSON.stringify(S.roster)),updated:S.rosterUpdated}).then(done,()=>{rosterDirty=true;setSync('error')})}
+ for(const id of [...dirty]){dirty.delete(id);const g=S.games[id];if(!g)continue;pending++;remote.setGame(JSON.parse(JSON.stringify(g))).then(done,()=>{dirty.add(id);setSync('error')})}
+ if(pending)setSync(navigator.onLine===false?'queued':'syncing');
+}
+async function connect(){
+ if(!remote)return;
+ try{
+  setSync('syncing');
+  const [rs,gs]=await Promise.all([remote.getRoster(),remote.getGames()]);
+  if(rs){if((rs.updated||0)>(S.rosterUpdated||0)){S.roster=rs.players||[];S.rosterUpdated=rs.updated}else if((rs.updated||0)<(S.rosterUpdated||0))rosterDirty=true}
+  else if(S.roster.length)rosterDirty=true;
+  const seen=new Set();
+  for(const g of gs){const id=g.id;if(!id)continue;seen.add(id);const l=S.games[id];
+   if(!l||(g.updated||0)>(l.updated||0))S.games[id]=g;else if((l.updated||0)>(g.updated||0))dirty.add(id)}
+  for(const id in S.games)if(!seen.has(id))dirty.add(id);
+  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+  sel=null;setSync('synced');render();flush();
+ }catch(e){setSync('error')}
+}
+window.addEventListener('online',()=>{if(remote){dirty.size||rosterDirty?flush():setSync('synced')}});
+
+/* ---------- achievements & stats ---------- */
+function computeAch(list){
+ const P={};const get=id=>P[id]||(P[id]={pts:0,c:{car:0,beetle:0,truck:0,plane:0},games:0,wins:0,streak:0,walk:0,un:{}});
+ const un=(p,a,at,g)=>{if(!p.un[a])p.un[a]={at,g}};
+ for(const g of list){
+  const sc={},lag={},types={},times={};g.players.forEach(id=>{sc[id]=0;lag[id]=0});
+  for(const e of g.events){
+   const p=get(e.p);sc[e.p]=(sc[e.p]||0)+e.pts;p.pts+=e.pts;p.c[e.t]++;if(g.mode==='walk')p.walk+=e.pts;
+   (types[e.p]=types[e.p]||new Set()).add(e.t);(times[e.p]=times[e.p]||[]).push(e.at);
+   const lead=Math.max(...Object.values(sc));for(const id in sc)lag[id]=Math.min(lag[id]||0,sc[id]-lead);
+   un(p,'first',e.at,g.id);if(e.t==='beetle')un(p,'beetle',e.at,g.id);if(e.t==='plane')un(p,'plane',e.at,g.id);
+   const h=new Date(e.at).getHours();if(h>=22||h<4)un(p,'owl',e.at,g.id);
+   const ts=times[e.p];if(ts.length>=3&&e.at-ts[ts.length-3]<=60000)un(p,'hat',e.at,g.id);
+   if(types[e.p].size===4)un(p,'slam',e.at,g.id);if(sc[e.p]>=50)un(p,'fifty',e.at,g.id);
+   if(p.c.truck>=25)un(p,'convoy',e.at,g.id);if(p.c.car>=100)un(p,'mellow',e.at,g.id);
+   if(p.walk>=25)un(p,'sidewalk',e.at,g.id);if(p.pts>=1000)un(p,'thousand',e.at,g.id);
+  }
+  if(!g.end)continue;
+  const at=g.end;
+  for(const id of g.players){const p=get(id);p.games++;if(p.games>=10)un(p,'warrior',at,g.id)}
+  if(g.players.length>1&&g.events.length){
+   const top=Math.max(...g.players.map(id=>sc[id]));
+   for(const id of g.players){const p=get(id);
+    if(sc[id]===top){p.wins++;p.streak++;un(p,'win',at,g.id);if(p.streak>=3)un(p,'threepeat',at,g.id);if(lag[id]<=-10)un(p,'comeback',at,g.id);if(g.players.some(o=>o!==id&&sc[o]===0))un(p,'shutout',at,g.id)}
+    else p.streak=0}
+  }
+ }
+ return P;
+}
+const winners=g=>{if(!g.end||g.players.length<2||!g.events.length)return[];const top=Math.max(...g.players.map(id=>score(g,id)));return g.players.filter(id=>score(g,id)===top)};
+const inYear=y=>games().filter(g=>new Date(g.start).getFullYear()===y);
+function yearStats(y){
+ const gs=inYear(y),P={};
+ const get=id=>P[id]||(P[id]={id,pts:0,n:0,wins:0,games:0,c:{car:0,beetle:0,truck:0,plane:0},best:0});
+ for(const g of gs){g.players.forEach(id=>{const p=get(id);p.games++;p.best=Math.max(p.best,score(g,id))});winners(g).forEach(id=>get(id).wins++);
+  for(const e of g.events){const p=get(e.p);p.pts+=e.pts;p.n++;p.c[e.t]++}}
+ return {gs,list:Object.values(P).sort((a,b)=>b.pts-a.pts||b.wins-a.wins)};
+}
+
+/* ---------- views ---------- */
+function vSetup(){
+ const R=S.roster;
+ if(sel===null)sel=new Set(R.map(p=>p.id));
+ const last=games(S).filter(g=>g.end).slice(-1)[0];
+ return `<section class="sec"><h2>Who's in the car?</h2>
+  ${R.length?R.map(p=>`<div class="chip ${sel.has(p.id)?'on':''}"><button class="nm" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${sel.has(p.id)}"><span class="chk">${sel.has(p.id)?'✓':''}</span><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button><button class="mini" data-act="rename" data-id="${esc(p.id)}">Rename</button><button class="mini" data-act="remove" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join(''):`<p class="muted">Add everyone who's playing. You'll keep the score for all of them.</p>`}
+  <form class="row" id="addF" style="margin-top:10px"><input type="text" id="addN" placeholder="Player name" maxlength="24" autocomplete="off" aria-label="New player name"><button class="btn" type="submit" style="min-height:48px">Add</button></form>
+ </section>
+ <section class="sec"><h2>Where are you?</h2><div class="seg"><button data-act="mode" data-m="drive" class="${mode==='drive'?'on':''}">Driving</button><button data-act="mode" data-m="walk" class="${mode==='walk'?'on':''}">Walking</button></div></section>
+ <section class="sec"><button class="btn y wide" data-act="start" ${[...sel].filter(id=>R.some(p=>p.id===id)).length?'':'disabled style="opacity:.5"'}>Start game</button>
+  ${last?`<p class="muted" style="text-align:center;margin:10px 0 0">Last game ${fmtD(last.start)}: ${winners(last).map(id=>esc(nameOf(id,last))).join(' & ')||'no winner'} ${winners(last).length?'won':''}</p>`:''}</section>
+ <section class="sec"><h2>The rules</h2><div class="card rules">${TK.map(t=>`<div class="rule">${ico(t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>
+  <p class="muted" style="font-size:14px">Wrong call, no points. The scorekeeper's word is final.</p></section>
+ ${acct.configured?`<section class="sec"><h2>Backup & sync</h2><div class="card row" style="justify-content:space-between">${acct.user?`<span>Signed in as <b>${esc(acct.user)}</b>. Games sync to every phone you sign in on.</span><button class="btn ghost" data-act="signOut">Sign out</button>`:`<span>Sign in so your history is backed up and follows you to a new phone.</span><button class="btn" data-act="signIn">Sign in with Google</button>`}</div></section>`:''}`;
+}
+function vGame(g){
+ const sc=g.players.map(id=>[id,score(g,id)]);const top=Math.max(...sc.map(x=>x[1]));
+ const mins=Math.max(1,Math.round((Date.now()-g.start)/60000));
+ const recent=g.events.slice(-6).reverse();
+ return `<div class="game-h"><h2>${g.mode==='walk'?'On foot':'On the road'}</h2><span class="muted">${mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min'} · ${g.events.length} spotted</span></div>
+ ${g.players.map(id=>{const s=score(g,id);return `<div class="pl" style="--c:${esc(colorOf(id))}"><div class="pl-h"><span class="nm">${esc(nameOf(id,g))}</span>${s===top&&s>0?'<span class="crown">Leading</span>':''}<span class="sc" id="sc-${esc(id)}">${s}</span></div>
+  <div class="acts">${TK.map(t=>`<button class="act" data-act="pt" data-id="${esc(id)}" data-t="${t}" aria-label="${esc(nameOf(id,g))}: ${T[t].name}, ${T[t].pts} points">${ico(t)}<span>${T[t].short}</span><em>+${T[t].pts}</em></button>`).join('')}</div></div>`}).join('')}
+ <div class="bar2"><button class="btn ghost" data-act="undo" ${g.events.length?'':'disabled style="opacity:.5"'}>Undo last</button><button class="btn r" data-act="end">End game</button></div>
+ <section class="sec" style="margin-top:22px"><h2>Latest calls</h2>${recent.length?`<ul class="feed">${recent.map(e=>`<li>${ico(e.t)}<span><b>${esc(nameOf(e.p,g))}</b> · ${T[e.t].short} +${e.pts}</span><time>${fmtT(e.at)}</time></li>`).join('')}</ul>`:'<p class="muted">Nothing yet. Eyes peeled.</p>'}</section>`;
+}
+function years(){const ys=new Set(games().map(g=>new Date(g.start).getFullYear()));ys.add(new Date().getFullYear());return [...ys].sort((a,b)=>b-a)}
+const yearBar=()=>`<div class="ysel">${years().map(y=>`<button data-act="year" data-y="${y}" class="${y===year?'on':''}">${y}</button>`).join('')}</div>`;
+const emptyBox=msg=>`<div class="card empty">${ico('beetle')}<p>${msg}</p><button class="btn" data-act="demoOn">Preview with sample data</button></div>`;
+function vStats(){
+ const {gs,list}=yearStats(year);
+ if(!gs.length)return yearBar()+emptyBox(`No games in ${year} yet. Finish a game and the standings show up here.`);
+ const max=Math.max(1,...list.map(p=>p.pts));const tot=list.reduce((s,p)=>s+p.pts,0);const cnt=list.reduce((s,p)=>s+p.n,0);
+ return yearBar()+`<section class="sec"><h2>${year} standings</h2><div class="card lb">${list.map((p,i)=>`<div class="lbr"><span class="rk">${i+1}</span><div><div class="nm">${esc(nameOf(p.id))}</div><div class="track"><i style="width:${p.pts/max*100}%;background:${esc(colorOf(p.id))}"></i></div></div><div class="v">${n(p.pts)}<small>${p.wins} win${p.wins===1?'':'s'}</small></div></div>`).join('')}</div></section>
+ <section class="sec kpis"><div class="kpi"><div class="big">${gs.length}</div><div>games played</div></div><div class="kpi"><div class="big">${n(cnt)}</div><div>yellow things spotted</div></div><div class="kpi"><div class="big">${n(tot)}</div><div>points scored</div></div><div class="kpi"><div class="big">${Math.max(...list.map(p=>p.best))}</div><div>best single game</div></div></section>
+ <section class="sec"><h2>What everyone spotted</h2><div class="card scroll"><table><thead><tr><th>Player</th>${TK.map(t=>`<th>${T[t].short}</th>`).join('')}<th>Games</th></tr></thead><tbody>${list.map(p=>`<tr><td><b>${esc(nameOf(p.id))}</b></td>${TK.map(t=>`<td>${p.c[t]}</td>`).join('')}<td>${p.games}</td></tr>`).join('')}</tbody></table></div></section>
+ <section class="sec"><h2>Game history</h2><div class="hist">${gs.slice().reverse().map(g=>{const w=winners(g);return `<div class="card hg"><span class="d">${fmtD(g.start)} · ${fmtT(g.start)} ${g.mode==='walk'?'· walking':''}</span>${demo||!g.end?'':`<button class="mini" data-act="delGame" data-id="${esc(g.id)}">Delete</button>`}<span class="s">${g.end?'':'In progress · '}${g.players.map(id=>`${w.includes(id)?'★ ':''}${esc(nameOf(id,g))} ${score(g,id)}`).join(' · ')}</span></div>`}).join('')}</div></section>`;
+}
+function vAwards(){
+ const P=computeAch(games());const ids=Object.keys(P);
+ if(!ids.length)return emptyBox('Achievements unlock as you play. Score a few sightings to start the collection.');
+ if(!who||!P[who])who=ids.sort((a,b)=>Object.keys(P[b].un).length-Object.keys(P[a].un).length)[0];
+ const p=P[who],got=Object.keys(p.un).length;
+ return `<div class="pchips">${ids.map(id=>`<button data-act="who" data-id="${esc(id)}" class="${id===who?'on':''}"><span class="dot" style="background:${esc(colorOf(id))}"></span>${esc(nameOf(id))}</button>`).join('')}</div>
+ <section class="sec"><h2>${esc(nameOf(who))}: ${got} of ${ACH.length} unlocked</h2><div class="badges">${ACH.map(a=>{const u=p.un[a.id];return `<div class="bd ${u?'got':''}"><div class="medal">${ico(a.ic)}</div><b>${a.n}</b><p>${a.d}</p><div class="when">${u?'Unlocked '+fmtD(u.at)+(new Date(u.at).getFullYear()!==new Date().getFullYear()?' '+new Date(u.at).getFullYear():''):'Locked'}</div></div>`}).join('')}</div></section>`;
+}
+function persona(p){const tp=p.pts||1;
+ if(p.c.plane*20/tp>=.35)return['The aviator','Eyes on the sky. '+p.c.plane+' plane'+(p.c.plane===1?'':'s')+' this year.'];
+ if(p.c.beetle*10/tp>=.4)return['Beetle hunter','Only the real thing will do. '+p.c.beetle+' Beetles.'];
+ if(p.c.truck>=p.c.car*.4&&p.c.truck>=3)return['Truck whisperer','Fluent in “Buggy punch!”. '+p.c.truck+' trucks.'];
+ if(p.n>=30)return['Volume dealer','Never misses a yellow hatchback. '+p.n+' calls.'];
+ return['All-rounder','A little bit of everything, '+p.n+' calls.'];
+}
+function vWrapped(){
+ const {gs,list}=yearStats(year);const ev=gs.flatMap(g=>g.events);
+ if(!ev.length)return yearBar()+emptyBox(`Your ${year} Wrapped appears once you've played. Want a peek at what it looks like?`);
+ const tot=ev.reduce((s,e)=>s+e.pts,0),byT={car:0,beetle:0,truck:0,plane:0},byM=Array(12).fill(0),byH=Array(24).fill(0);
+ ev.forEach(e=>{byT[e.t]++;const d=new Date(e.at);byM[d.getMonth()]++;byH[d.getHours()]++});
+ const mM=byM.indexOf(Math.max(...byM)),hH=byH.indexOf(Math.max(...byH)),mx=Math.max(...byM);
+ const champ=list[0];
+ let best=null;gs.forEach(g=>g.players.forEach(id=>{const s=score(g,id);if(!best||s>best.s)best={s,id,g}}));
+ let close=null;gs.filter(g=>g.end&&g.players.length>1&&g.events.length>4).forEach(g=>{const s=g.players.map(id=>score(g,id)).sort((a,b)=>b-a);const m=s[0]-s[1];if(m>0&&(!close||m<close.m))close={m,g}});
+ const planeKing=list.slice().sort((a,b)=>b.c.plane-a.c.plane)[0];
+ const P=computeAch(games());const un=[];for(const id in P)for(const a in P[id].un){const u=P[id].un[a];if(new Date(u.at).getFullYear()===year)un.push({id,a})}
+ const hr=h=>new Date(2000,0,1,h).toLocaleTimeString(undefined,{hour:'numeric'});
+ const S2=[
+  `<section class="sl y"><div><div class="eb">Punch Buggy Wrapped</div><h3>${year} was a very yellow year.</h3></div><div><div class="hero">${n(ev.length)}</div><p>yellow things spotted across ${gs.length} game${gs.length===1?'':'s'}, for ${n(tot)} points.</p></div>${ico('beetle','art')}</section>`,
+  `<section class="sl k"><div><div class="eb">The breakdown</div><h3>Mostly cars. Obviously.</h3></div><ul>${TK.map(t=>`<li><span>${T[t].short}s</span><span>${n(byT[t])}</span></li>`).join('')}</ul>${ico('car','art')}</section>`,
+  `<section class="sl r"><div><div class="eb">Champion of the road</div><h3>${esc(nameOf(champ.id))}</h3></div><div><div class="hero">${n(champ.pts)}</div><p>points and ${champ.wins} win${champ.wins===1?'':'s'}. Everyone else: ${list.slice(1).map(p=>esc(nameOf(p.id))+' '+n(p.pts)).join(', ')||'nobody came close'}.</p></div></section>`,
+  `<section class="sl b"><div><div class="eb">Look up</div><h3>${byT.plane?`${n(byT.plane)} sky bugg${byT.plane===1?'y':'ies'}`:'No sky buggies. Yet.'}</h3></div>${ico('plane','art on')}<p>${byT.plane?`${esc(nameOf(planeKing.id))} called ${planeKing.c.plane} of them, worth ${planeKing.c.plane*20} points.`:'A yellow plane is worth 20 points. Keep watching.'}</p></section>`,
+  `<section class="sl y"><div><div class="eb">Peak season</div><h3>${MONL[mM]} was buggy season.</h3><p>${byM[mM]} sightings that month. Prime time was around ${hr(hH)}.</p></div><div class="mb">${byM.map((v,i)=>`<div><i style="height:${v/mx*100}%"></i>${MON[i]}</div>`).join('')}</div></section>`,
+  `<section class="sl k"><div><div class="eb">Game of the year</div><h3>${esc(nameOf(best.id,best.g))} went off for ${best.s}.</h3></div><p>${fmtD(best.g.start)}, ${best.g.events.length} sightings in one ${best.g.mode==='walk'?'walk':'ride'}.${close?` The nail-biter: ${fmtD(close.g.start)}, decided by ${close.m} point${close.m===1?'':'s'}.`:''}</p>${ico('truck','art')}</section>`,
+  `<section class="sl r"><div><div class="eb">Your buggy personality</div></div><div>${list.map(p=>{const[a,b]=persona(p);return `<div class="persona"><span>${esc(nameOf(p.id))}</span><b>${a}</b><span>${b}</span></div>`}).join('')}</div></section>`,
+  `<section class="sl y"><div><div class="eb">Trophy cabinet</div><h3>${un.length} achievement${un.length===1?'':'s'} unlocked</h3></div><ul>${un.slice(0,6).map(u=>`<li><span>${esc(ACH.find(a=>a.id===u.a).n)}</span><span>${esc(nameOf(u.id))}</span></li>`).join('')||'<li><span>Plenty left to earn</span><span></span></li>'}</ul><p style="margin-top:12px">See you on the road in ${year+1}.</p></section>`];
+ slide=Math.min(slide,S2.length-1);
+ return yearBar()+`<div class="wr" id="wr" tabindex="0" aria-label="Wrapped slides">${S2.join('')}</div><div class="wnav"><button class="btn ghost" data-act="prev">Back</button><div class="dots">${S2.map((_,i)=>`<i class="${i===slide?'on':''}"></i>`).join('')}</div><button class="btn" data-act="next">Next</button></div>`;
+}
+function render(){
+ const g=active();
+ $('#demoBar').hidden=!demo;
+ $('#sub').textContent=g?'Game on. You\'re the scorekeeper.':'Spot it. Shout it. Score it.';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ $('#main').innerHTML=tab==='play'?(g?vGame(g):vSetup()):tab==='stats'?vStats():tab==='awards'?vAwards():vWrapped();
+ const wr=$('#wr');if(wr){wr.scrollLeft=slide*(wr.clientWidth+12);wr.addEventListener('scroll',()=>{const i=Math.round(wr.scrollLeft/(wr.clientWidth+12));if(i!==slide){slide=i;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true})}
+ const f=$('#addF');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('#addN').value.trim();if(!v)return;const p={id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]};S.roster.push(p);sel.add(p.id);touchRoster();render();$('#addN').focus()});
+}
+function modal(html,btns){
+ $('#dlg').innerHTML=html+`<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.c||''} wide" data-mb="${i}">${b.l}</button>`).join('')}</div>`;
+ $('#ov').hidden=false;
+ $('#dlg').querySelectorAll('[data-mb]').forEach(el=>el.onclick=()=>{const b=btns[+el.dataset.mb];$('#ov').hidden=true;if(b.f&&b.f()===false)$('#ov').hidden=false});
+ const inp=$('#dlg input');(inp||$('#dlg [data-mb]')).focus();
+}
+let tt;
+function toast(html){$('#toastTx').innerHTML=html;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
+
+/* ---------- actions ---------- */
+function makeDemo(){
+ let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const roster=[{id:'d1',name:'Alex',color:COLORS[0]},{id:'d2',name:'Sam',color:COLORS[1]},{id:'d3',name:'Jordan',color:COLORS[2]}];
+ const gm={},y=year,now=Date.now(),t0=new Date(y,0,4).getTime(),t1=Math.min(now,new Date(y,11,20).getTime()),N=48;
+ for(let i=0;i<N;i++){const d=new Date(t0+(t1-t0)*i/N+r()*1.5e8);d.setHours(7+Math.floor(r()*16),Math.floor(r()*60));
+  const start=Math.min(d.getTime(),now-7.2e6),players=r()<.6?['d1','d2']:['d1','d2','d3'],dur=(15+r()*80)*60000,k=5+Math.floor(r()*24),ev=[];
+  const bias=r();
+  for(let j=0;j<k;j++){const x=r(),t=x<.7?'car':x<.86?'truck':x<.965?'beetle':'plane';const pr=r();let pi=pr<.38+bias*.15?0:pr<.8?1:2;if(pi>=players.length)pi=j%players.length;ev.push({p:players[pi],t,pts:T[t].pts,at:start+dur*j/k+r()*15000})}
+  ev.sort((a,b)=>a.at-b.at);gm['demo'+i]={id:'demo'+i,start,end:start+dur,mode:r()<.25?'walk':'drive',players,names:{},events:ev,updated:0}}
+ return{roster,games:gm,rosterUpdated:0};
+}
+const A={
+ toggle:el=>{const id=el.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render()},
+ mode:el=>{mode=el.dataset.m;render()},
+ rename:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Rename player</h3><input type="text" id="rn" maxlength="24" value="${esc(p.name)}" aria-label="Name" style="width:100%">`,[{l:'Save',c:'y',f:()=>{const v=$('#rn').value.trim();if(!v)return false;p.name=v;touchRoster();render()}},{l:'Cancel',c:'ghost'}])},
+ remove:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Remove ${esc(p.name)}?</h3><p class="muted">Their past games and points stay in your history.</p>`,[{l:'Remove',c:'r',f:()=>{S.roster=S.roster.filter(x=>x!==p);sel.delete(p.id);touchRoster();render()}},{l:'Keep',c:'ghost'}])},
+ start:()=>{const ids=S.roster.filter(p=>sel.has(p.id)).map(p=>p.id);if(!ids.length)return;const g={id:newId(),start:Date.now(),end:null,mode,players:ids,names:Object.fromEntries(ids.map(id=>[id,nameOf(id)])),events:[]};S.games[g.id]=g;touchGame(g);tab='play';render();window.scrollTo(0,0)},
+ pt:el=>{const g=active();if(!g)return;const{id,t}=el.dataset;g.events.push({p:id,t,pts:T[t].pts,at:Date.now()});touchGame(g);try{navigator.vibrate&&navigator.vibrate(t==='plane'?[40,40,80]:30)}catch(e){}
+  render();const s=document.getElementById('sc-'+id);if(s){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
+  toast(`<b>${T[t].call}</b>${esc(nameOf(id,g))} +${T[t].pts} · ${T[t].name}`)},
+ undo:()=>{const g=active();if(!g||!g.events.length)return;const e=g.events.pop();touchGame(g);$('#toast').classList.remove('show');render();toast(`<b>Undone</b>${esc(nameOf(e.p,g))} −${e.pts}`)},
+ end:()=>{const g=active();if(!g)return;modal(`<h3>End this game?</h3><p class="muted">Scores are saved to ${new Date(g.start).getFullYear()}'s standings.</p>`,[{l:'End game',c:'r',f:()=>{g.end=Date.now();touchGame(g);sel=null;showResult(g)}},{l:'Keep playing',c:'ghost'}])},
+ delGame:el=>{const g=S.games[el.dataset.id];if(!g)return;modal(`<h3>Delete this game?</h3><p class="muted">${fmtD(g.start)} · its points come off the standings. This can't be undone.</p>`,[{l:'Delete',c:'r',f:()=>{S.games[g.id]={id:g.id,deleted:true,start:g.start,updated:Date.now()};dirty.add(g.id);persist();render()}},{l:'Cancel',c:'ghost'}])},
+ year:el=>{year=+el.dataset.y;slide=0;render()},
+ who:el=>{who=el.dataset.id;render()},
+ demoOn:()=>{demo=makeDemo();who=null;slide=0;render()},
+ demoOff:()=>{demo=null;who=null;slide=0;render()},
+ prev:()=>go(slide-1),next:()=>go(slide+1),
+ signIn:()=>{window.PBAuth?window.PBAuth.signIn():toast('<b>Not set up yet</b>Add your Firebase settings to firebase-config.js')},
+ signOut:()=>modal('<h3>Sign out?</h3><p class="muted">Games stay saved on this phone. They stop syncing until you sign in again.</p>',[{l:'Sign out',c:'r',f:()=>{window.PBAuth&&window.PBAuth.signOut()}},{l:'Cancel',c:'ghost'}])
+};
+function go(i){const wr=$('#wr');if(!wr)return;const c=wr.children.length;slide=Math.max(0,Math.min(c-1,i));wr.children[slide].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===slide))}
+function showResult(g){
+ const w=winners(g),P=computeAch(games(S)),fresh=[];for(const id in P)for(const a in P[id].un)if(P[id].un[a].g===g.id)fresh.push({id,a});
+ const rows=g.players.map(id=>[id,score(g,id)]).sort((a,b)=>b[1]-a[1]);
+ render();
+ modal(`<h3>${w.length===1?esc(nameOf(w[0],g))+' wins!':w.length>1?'It\'s a tie!':'Game over'}</h3>
+  <div class="feed" style="margin:8px 0">${rows.map(([id,s])=>`<li><span class="dot" style="background:${esc(colorOf(id))}"></span><b>${esc(nameOf(id,g))}</b><time style="font:400 22px 'Archivo Black'">${s}</time></li>`).join('')}</div>
+  ${fresh.length?`<p><b>New achievements</b></p><ul class="feed">${fresh.map(f=>`<li>${ico(ACH.find(a=>a.id===f.a).ic)}<span><b>${esc(ACH.find(a=>a.id===f.a).n)}</b> · ${esc(nameOf(f.id,g))}</span></li>`).join('')}</ul>`:''}`,
+  [{l:'Nice',c:'y'}]);
+}
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab!=='play'&&!demo)year=year||new Date().getFullYear();render();window.scrollTo(0,0);return}
+ const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]&&!el.disabled)A[el.dataset.act](el);
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true;if(tab==='wrapped'&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){if(e.key==='ArrowRight')go(slide+1);if(e.key==='ArrowLeft')go(slide-1)}});
+setInterval(()=>{if(tab==='play'&&active()&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
+render();
+}
+</script>
+<script src="firebase-config.js"></script>
+<script type="module">
+const cfg=window.FIREBASE_CONFIG;
+if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
+ try{
+  const V='10.14.1',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  const {initializeApp}=await import(B+'firebase-app.js');
+  const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(B+'firebase-auth.js');
+  const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDoc,getDocs,setDoc}=await import(B+'firebase-firestore.js');
+  const app=initializeApp(cfg),auth=getAuth(app);
+  let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
+  await setPersistence(auth,browserLocalPersistence).catch(()=>{});
+  getRedirectResult(auth).catch(e=>PB.authError(e.code||e.message));
+  window.PBAuth={
+   async signIn(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))return signInWithRedirect(auth,p);if(!/cancelled|closed-by-user/.test(e.code||''))PB.authError(e.code||e.message)}},
+   signOut(){return signOut(auth)}
+  };
+  PB.configured();
+  onAuthStateChanged(auth,u=>{
+   if(!u){PB.detach();PB.configured();return}
+   const base=['users',u.uid];
+   PB.attach({
+    getRoster:async()=>{const s=await getDoc(doc(fs,...base,'meta','roster'));return s.exists()?s.data():null},
+    getGames:async()=>(await getDocs(collection(fs,...base,'games'))).docs.map(d=>({...d.data(),id:d.id})),
+    setRoster:o=>setDoc(doc(fs,...base,'meta','roster'),o),
+    setGame:g=>setDoc(doc(fs,...base,'games',g.id),g)
+   },u.displayName||u.email||'you');
+  });
+ }catch(e){console.error('Firebase failed to load',e)}
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
