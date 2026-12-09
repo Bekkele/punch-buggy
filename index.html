@@ -413,8 +413,10 @@ const G_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
 
 /* ---------- home ---------- */
 const myPlayer=()=>S.roster.find(p=>p.uid===me.uid);
-// Wrapped shows in the bar from December 1 until the end of January; recaps live in Profile the rest of the year
-const wrapSeason=()=>{const m=new Date().getMonth();return m===11||m===0};
+// Wrapped shows in the bar from December 31 until the end of January, about the year that just ended
+const wrapSeason=()=>{const d=new Date();return (d.getMonth()===11&&d.getDate()===31)||d.getMonth()===0};
+// in January, Wrapped is about the year that just ended
+const wrapYear=()=>{const d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()};
 function vProfile(){
  const P=myPlayer(),{list}=yearStats(new Date().getFullYear()),mine=P&&list.find(x=>x.id===P.id);
  const A=P&&computeAch(games())[P.id],got=A?Object.keys(A.un).length:0;
@@ -510,7 +512,7 @@ function persona(p){const tp=p.pts||1;
  return['All-rounder','A little bit of everything, '+p.n+' calls.'];
 }
 const DOW=['S','M','T','W','T','F','S'],DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const yearOpen=y=>{const d=new Date();return y<d.getFullYear()||(y===d.getFullYear()&&d.getMonth()===11)};
+const yearOpen=y=>{const d=new Date();return y<d.getFullYear()||(y===d.getFullYear()&&d.getMonth()===11&&d.getDate()===31)};
 function doneMonths(){ // finished months that have games, newest first, as y*12+m
  const d=new Date(),cur=d.getFullYear()*12+d.getMonth(),s=new Set();
  games().forEach(g=>{const t=new Date(g.start),k=t.getFullYear()*12+t.getMonth();if(k<cur&&g.events.length)s.add(k)});
@@ -558,7 +560,7 @@ function myYearData(){
 }
 function vMine(seg){
  const yb=yearBar();
- if(!demo&&!yearOpen(year)){const d=new Date(),days=Math.ceil((new Date(year,11,1)-d)/864e5);return seg+yb+`<div class="card empty locked"><img src="logo.svg" alt="" style="width:110px;height:auto"><h3 class="h3" style="margin-top:8px">My ${year} unlocks December 1</h3><p>${days} day${days===1?'':'s'} to go. It adds up your games from every group you play in.</p><button class="btn" data-act="demoOn">Preview with sample data</button></div>`}
+ if(!demo&&!yearOpen(year)){const d=new Date(),days=Math.ceil((new Date(year,11,31)-d)/864e5);return seg+yb+`<div class="card empty locked"><img src="logo.svg" alt="" style="width:110px;height:auto"><h3 class="h3" style="margin-top:8px">My ${year} unlocks December 31</h3><p>${days} day${days===1?'':'s'} to go. It adds up your games from every group you play in.</p><button class="btn" data-act="demoOn">Preview with sample data</button></div>`}
  const st=myYearData();
  if(st.loading)return seg+yb+`<div class="card empty"><img src="logo.svg" alt="" class="spin" style="width:90px;height:auto"><p>Adding up all your groups…</p></div>`;
  const from=new Date(year,0,1).getTime(),to=new Date(year+1,0,1).getTime();
@@ -597,8 +599,8 @@ function vWrapped(){
  }
  const gs=inYear(year).filter(g=>g.events.length);
  if(!demo&&!yearOpen(year)){
-  const d=new Date(),dec=new Date(year,11,1),days=Math.ceil((dec-d)/864e5);
-  return seg+yearBar()+`<div class="card empty locked"><img src="logo.svg" alt="" style="width:110px;height:auto"><h3 class="h3" style="margin-top:8px">Your ${year} Wrapped unlocks December 1</h3><p>${days} day${days===1?'':'s'} to go. ${gs.length?`You've played ${gs.length} game${gs.length===1?'':'s'} so far this year.`:'Every game you play counts toward it.'}</p>${months.length?`<button class="btn y" data-act="wmode" data-m="month">See the ${MONL[months[0]%12]} recap</button> `:''}<button class="btn" data-act="demoOn">Preview with sample data</button></div>`;
+  const d=new Date(),dec=new Date(year,11,31),days=Math.ceil((dec-d)/864e5);
+  return seg+yearBar()+`<div class="card empty locked"><img src="logo.svg" alt="" style="width:110px;height:auto"><h3 class="h3" style="margin-top:8px">Your ${year} Wrapped unlocks December 31</h3><p>${days} day${days===1?'':'s'} to go. ${gs.length?`You've played ${gs.length} game${gs.length===1?'':'s'} so far this year.`:'Every game you play counts toward it.'}</p>${months.length?`<button class="btn y" data-act="wmode" data-m="month">See the ${MONL[months[0]%12]} recap</button> `:''}<button class="btn" data-act="demoOn">Preview with sample data</button></div>`;
  }
  if(!gs.length)return seg+yearBar()+emptyBox(`Your ${year} Wrapped appears once you've played. Want a peek at what it looks like?`);
  return seg+yearBar()+slidesView(wrappedSlides(gs,'year',String(year),new Date(year,0,1).getTime(),new Date(year+1,0,1).getTime(),String(year+1)));
@@ -612,7 +614,7 @@ const OB=[
  {art:`<div class="ob-icons">${['car','beetle','truck','plane'].map(t=>`<div>${ico(t)}<b>+${T[t].pts}</b></div>`).join('')}</div>`,t:'Four ways to score',p:'Yellow car +1 and Beetle +10: shout “Punch buggy!”. Yellow truck +1: “Buggy punch!”. Yellow plane +20: “Sky buggy!”.'},
  {art:'<div class="ob-big">2+</div>',t:'One scorekeeper, two or more players',p:'Whoever starts the game keeps score for everyone. The others watch the score live on their phones and can tap Take over scoring when you switch drivers.'},
  {art:'<div class="ob-code">K7P2QM</div>',t:'Groups are leagues',p:'A group is the people you usually play with. It keeps its own standings, achievements and Wrapped. Share its invite code and everyone who joins becomes a player. Most people need just one, but you can start another for a big trip.'},
- {art:`<div class="ob-icons">${ico('plane')}</div>`,t:'Achievements and Wrapped',p:'Unlock 16 achievements as you play. Every finished month gets a recap, your full-year Wrapped opens on December 1, and My year adds up every group you play in.'}];
+ {art:`<div class="ob-icons">${ico('plane')}</div>`,t:'Achievements and Wrapped',p:'Unlock 16 achievements as you play. When the year ends, Wrapped appears with your full year, monthly recaps, and My year across every group.'}];
 const WHATSNEW={3:[
  {art:'<div class="ob-code">MAIN</div>',t:'What’s new: groups are leagues',p:'Each group keeps its own standings and Wrapped. Pick a main group on Home and the app opens to it. Wrapped now has My year, your totals across every group.'}],2:[
  {art:'<img src="logo.svg" alt="" class="ob-logo">',t:'What’s new',p:'A Home tab (tap the logo any time), more than one group, automatic players when someone joins, results on every phone when a game ends, and monthly recaps.'}]};
@@ -732,7 +734,7 @@ function showResult(g){
   [{l:'Nice',c:'y'}]);
 }
 document.addEventListener('click',e=>{
- const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab==='wrapped'){year=wrapYear();slide=0}render();window.scrollTo(0,0);return}
  const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]&&!el.disabled)A[el.dataset.act](el);
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true;const s=e.target.closest('.sugg');if(s){const i=$('#hn');if(i){i.value=s.dataset.s;i.focus()}}});
