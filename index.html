@@ -81,7 +81,7 @@ input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);background:
 .chip.on .chk{background:var(--y);border-color:var(--asph);color:var(--asph)}
 .mini{font-size:14px;font-weight:600;padding:0 10px;color:var(--mute)}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.seg button{font-weight:800}.seg .on{background:var(--y);color:var(--asph)}
+.seg button{font-weight:800}.seg.seg3{grid-template-columns:repeat(3,1fr)}.seg .on{background:var(--y);color:var(--asph)}
 .rules{display:grid;gap:8px}
 .rule{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px}
 .rule svg{width:72px;height:36px}
@@ -92,6 +92,7 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .welcome{text-align:center;padding:28px 0 20px}
 .welcome .art{width:min(300px,78vw);height:auto;aspect-ratio:64/40;display:block;margin:0 auto 18px}
 .welcome .logo-art{width:min(260px,66vw);height:auto;display:block;margin:0 auto 18px}
+.welcome.loader{min-height:calc(100vh - 150px);min-height:calc(100dvh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
 .welcome .spin{width:120px;animation:drive 1.2s ease-in-out infinite alternate}@keyframes drive{to{transform:translateX(24px)}}
 .welcome h2{font-size:clamp(30px,8.5vw,44px);margin-bottom:12px}
 .welcome p{font-size:17px;max-width:30em;margin:0 auto 20px}
@@ -108,7 +109,7 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .live{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--y)}
 .live>div{flex:1 1 200px}
 .pick{border:2px dashed var(--y)}.pick .row .btn{min-height:44px}
-.glist{display:grid;gap:10px}.grow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.glist{display:grid;gap:12px}.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--line);color:var(--ink);vertical-align:2px}.tag.main{background:var(--y);color:var(--asph)}.grow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .locked h3{margin-bottom:6px}.locked .btn{margin:6px 4px 0}
 .ob{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.6);display:grid;place-items:center;padding:16px}
 .ob[hidden]{display:none}
@@ -275,7 +276,7 @@ let S={roster:[],games:{}};   // live household data from the database
 let H=null,me=null,api=null,pending=false;
 let auth='loading';           // loading | unconfigured | offline | out | loadingH | setup | in
 let demo=null,tab='home',year=new Date().getFullYear(),who=null,mode='drive',sel=null,slide=0,busy=false;
-let groups=[],openIds=null,endedHere=new Set(),wmode='year',wmonth=null,linkTried=null;
+let groups=[],mainG=null,myYear=null,openIds=null,endedHere=new Set(),wmode='year',wmonth=null,linkTried=null;
 const D=()=>demo||S;
 const games=(src=D())=>Object.values(src.games).filter(g=>!g.deleted).sort((a,b)=>a.start-b.start);
 const active=()=>games(S).filter(g=>!g.end).pop();
@@ -304,7 +305,7 @@ window.PB={
  signedOut(){me=null;H=null;S={roster:[],games:{}};sel=null;auth='out';render()},
  needHousehold(){H=null;S={roster:[],games:{}};sel=null;auth='setup';render()},
  household(h){if(!h){PB.needHousehold();return}if(!H||H.id!==h.id){openIds=null;sel=null;linkTried=null}H=h;S.roster=h.roster||[];auth='in';autoLink();render()},
- groups(list){groups=list;render()},
+ groups(list,main){groups=list;mainG=main||null;render()},
  games(list,pend){
   const m={};list.forEach(g=>{g.events=(g.events||[]).slice().sort((a,b)=>a.at-b.at);m[g.id]=g});S.games=m;pending=pend;
   const open=list.filter(g=>!g.end&&!g.deleted).map(g=>g.id);
@@ -373,15 +374,15 @@ const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ic
 const first=()=>((me&&me.name)||'Player').split(' ')[0];
 function vGroupForms(isFirst){
  const l=isFirst?legacy():{games:[]},ln=l.games.filter(g=>!g.deleted).length;
- return `<section class="sec card"><h3 class="h3">${isFirst?'Start a group':'Create a new group'}</h3><p class="muted" style="margin:4px 0 0;font-size:15px">For your family car, a road trip with friends, or the walk to school.</p><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="48" value="${isFirst?esc(first()+'\'s car'):''}" placeholder="Group name, e.g. Road trip 2027" aria-label="Group name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Create</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
+ return `<section class="sec card"><h3 class="h3">${isFirst?'Start your first group':'Create a new group'}</h3><p class="muted" style="margin:4px 0 0;font-size:15px">${isFirst?'A group is a league: the people you usually play with, with its own standings, achievements and Wrapped. Most people only need one.':'A new group starts its own league with fresh standings. Good for a big trip or a season when you want a separate winner.'}</p><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="48" value="${isFirst?'Everyday':''}" placeholder="Group name, e.g. Summer road trip" aria-label="Group name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Create</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
  <section class="sec card"><h3 class="h3">Join a group</h3><p class="muted" style="margin:4px 0 0;font-size:15px">Ask someone in the group for their 6-letter invite code. It's on their Home tab.</p><form class="row" id="joinH" style="margin-top:10px"><input type="text" id="hCode" maxlength="8" placeholder="e.g. K7P2QM" autocapitalize="characters" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.1em"><button class="btn" type="submit" style="min-height:48px" ${busy?'disabled':''}>Join</button></form></section>`;
 }
 function vGate(){
- if(auth==='loading'||auth==='loadingH')return `<div class="welcome"><img src="logo.svg" alt="" class="logo-art spin" style="width:140px"><p class="muted">Warming up the engine…</p></div>`;
+ if(auth==='loading'||auth==='loadingH')return `<div class="welcome loader" role="status"><img src="logo.svg" alt="" class="logo-art spin" style="width:140px"><p class="muted">Warming up the engine…</p></div>`;
  if(auth==='unconfigured')return `<div class="welcome"><h2>Almost ready</h2><p class="muted">Add your Firebase settings to firebase-config.js to turn on sign-in.</p></div>`;
  if(auth==='offline')return `<div class="welcome">${ico('beetle','art')}<h2>You're offline</h2><p class="muted">Connect to the internet once to sign in. After that, the game works without a signal.</p><button class="btn wide" data-act="reload">Try again</button></div>`;
  if(auth==='out')return `<div class="welcome"><img src="logo.svg" alt="Punch Buggy" class="logo-art"><h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Play with 2 or more people, and your games are backed up and shared with your group.</p><button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button><p><button class="link" data-act="obOpen">How it works</button></p></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
- return `<div class="welcome" style="padding-bottom:8px"><h2>Hi ${esc(first())}! Find your group</h2><p>A group is everyone who plays together. You share players, games, standings and Wrapped. You can be in more than one.</p></div>
+ return `<div class="welcome" style="padding-bottom:8px"><h2>Hi ${esc(first())}! Find your group</h2><p>Groups work like leagues. Everyone in one shares players, games, standings, achievements and Wrapped. Start one for the people you play with most, or join one with an invite code.</p></div>
  ${vGroupForms(true)}
  <p class="muted" style="text-align:center">Signed in as ${esc(me&&me.email||me&&me.name)} · <button class="link" data-act="signOut">Sign out</button></p>`;
 }
@@ -405,9 +406,8 @@ function vHome(){
   <ul class="feed" style="margin:0">${members.map(([id,nm])=>`<li><span class="dot" style="background:var(--y);border:2px solid var(--asph)"></span><span><b>${esc(nm)}</b>${id===me.uid?' (you)':''}${id===H.owner?' · owner':''}</span>${owner&&id!==me.uid?`<button class="mini" data-act="kick" data-id="${esc(id)}" style="margin-left:auto">Remove</button>`:''}</li>`).join('')}</ul>
   <div class="row" style="margin-top:8px"><button class="mini" data-act="renameH">Rename group</button><button class="mini" data-act="leaveH">Leave group</button></div>
  </div></section>
- <section class="sec"><h2>Your groups</h2><div class="card glist">
-  <div class="grow"><span><b>${esc(H.name)}</b><span class="muted"> · ${members.length} member${members.length===1?'':'s'}</span></span><span class="crown">Current</span></div>
-  ${others.map(x=>`<div class="grow"><span><b>${esc(x.name)}</b><span class="muted"> · ${x.count} member${x.count===1?'':'s'}</span></span><button class="btn ghost" data-act="switchG" data-id="${esc(x.id)}" style="min-height:40px">Switch</button></div>`).join('')}
+ <section class="sec"><h2>Your groups</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px">Each group is its own league with separate standings and Wrapped. Your <b>main</b> group is the one the app opens to.</p><div class="card glist">
+  ${[{id:H.id,name:H.name,count:members.length},...others].map(x=>`<div class="grow"><span><b>${esc(x.name)}</b><span class="muted"> · ${x.count} member${x.count===1?'':'s'}</span>${x.id===mainG?' <span class="tag main">Main</span>':''}${x.id===H.id?' <span class="tag">Playing now</span>':''}</span><span class="row" style="gap:6px">${x.id===mainG?'':`<button class="mini" data-act="setMain" data-id="${esc(x.id)}">Make main</button>`}${x.id===H.id?'':`<button class="btn ghost" data-act="switchG" data-id="${esc(x.id)}" style="min-height:40px">Switch</button>`}</span></div>`).join('')}
  </div></section>
  ${vGroupForms(false)}
  <section class="sec"><div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="obOpen">How Punch Buggy works</button><span><span class="muted" style="font-size:14px">${esc(me.email||me.name)}</span> <button class="mini" data-act="signOut">Sign out</button></span></div></section>`;
@@ -503,8 +503,50 @@ function slidesView(SL){
  slide=Math.min(slide,SL.length-1);
  return `<div class="wr" id="wr" tabindex="0" aria-label="Wrapped slides">${SL.join('')}</div><div class="wnav"><button class="btn ghost" data-act="prev">Back</button><div class="dots">${SL.map((_,i)=>`<i class="${i===slide?'on':''}"></i>`).join('')}</div><button class="btn" data-act="next">Next</button></div>`;
 }
+const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+function myYearData(){
+ if(demo){ // sample: split the demo games into two leagues so the preview has something to show
+  const gs=Object.values(demo.games),r=demo.roster.map((p,i)=>i===0?{...p,uid:me.uid}:p);
+  return {year,data:[{id:'d1',name:'Everyday',roster:r,games:gs.filter((_,i)=>i%3)},{id:'d2',name:'Summer road trip',roster:r,games:gs.filter((_,i)=>!(i%3))}]};
+ }
+ if(myYear&&myYear.year===year)return myYear;
+ if(!myYear||!myYear.loading||myYear.year!==year){
+  myYear={year,loading:true};
+  (api?api.allGroups():Promise.resolve([])).then(d=>{myYear={year,data:d};if(tab==='wrapped')render()}).catch(()=>{myYear={year,data:[],err:1};render()});
+ }
+ return myYear;
+}
+function vMine(seg){
+ const yb=yearBar();
+ if(!demo&&!yearOpen(year)){const d=new Date(),days=Math.ceil((new Date(year,11,1)-d)/864e5);return seg+yb+`<div class="card empty locked"><img src="logo.svg" alt="" style="width:110px;height:auto"><h3 class="h3" style="margin-top:8px">My ${year} unlocks December 1</h3><p>${days} day${days===1?'':'s'} to go. It adds up your games from every group you play in.</p><button class="btn" data-act="demoOn">Preview with sample data</button></div>`}
+ const st=myYearData();
+ if(st.loading)return seg+yb+`<div class="card empty"><img src="logo.svg" alt="" class="spin" style="width:90px;height:auto"><p>Adding up all your groups…</p></div>`;
+ const from=new Date(year,0,1).getTime(),to=new Date(year+1,0,1).getTime();
+ const leagues=[],skipped=[],un=[];const tot={pts:0,n:0,games:0,wins:0,c:{car:0,beetle:0,truck:0,plane:0}};
+ for(const grp of st.data||[]){
+  const mine=grp.roster.find(p=>p.uid===me.uid);if(!mine){skipped.push(grp.name);continue}
+  const all=grp.games.filter(g=>!g.deleted).map(g=>({...g,events:(g.events||[]).slice().sort((a,b)=>a.at-b.at)})).sort((a,b)=>a.start-b.start);
+  const gs=all.filter(g=>g.start>=from&&g.start<to&&g.events.length);
+  if(!gs.length)continue;
+  const {list}=statsFor(gs);const pos=list.findIndex(p=>p.id===mine.id),me1=list[pos];if(!me1)continue;
+  const nm=id=>(grp.roster.find(p=>p.id===id)||{}).name||'Former player';
+  leagues.push({name:grp.name,rank:pos+1,of:list.length,me:me1,champ:nm(list[0].id),games:gs.length});
+  tot.pts+=me1.pts;tot.n+=me1.n;tot.games+=me1.games;tot.wins+=me1.wins;TK.forEach(t=>tot.c[t]+=me1.c[t]);
+  const P=computeAch(all)[mine.id];if(P)for(const a in P.un)if(P.un[a].at>=from&&P.un[a].at<to)un.push({a,g:grp.name});
+ }
+ if(!leagues.length)return seg+yb+emptyBox(skipped.length?`Link yourself to a player in ${skipped.map(esc).join(', ')} (on its Home tab) to include it in My year.`:`My ${year} appears once you've played in a group. Want a peek at what it looks like?`);
+ leagues.sort((a,b)=>b.me.pts-a.me.pts);
+ const cls=['r','b','k'];
+ const SL=[
+  `<section class="sl y"><div><div class="eb">My ${year}</div><h3>You, across every group.</h3></div><div><div class="hero">${n(tot.n)}</div><p>yellow things you spotted in ${tot.games} game${tot.games===1?'':'s'} across ${leagues.length} group${leagues.length===1?'':'s'}, for ${n(tot.pts)} points and ${tot.wins} win${tot.wins===1?'':'s'}.</p></div>${ico('beetle','art')}</section>`,
+  `<section class="sl k"><div><div class="eb">What you spotted</div><h3>${tot.c.plane?`Including ${tot.c.plane} sky bugg${tot.c.plane===1?'y':'ies'}.`:'Mostly cars. Obviously.'}</h3></div><ul>${TK.map(t=>`<li><span>${T[t].short}s</span><span>${n(tot.c[t])}</span></li>`).join('')}</ul>${ico('car','art')}</section>`,
+  ...leagues.map((l,i)=>`<section class="sl ${cls[i%3]}"><div><div class="eb">${esc(l.name)}</div><h3>${l.rank===1?'You won this league.':`You finished ${ord(l.rank)} of ${l.of}.`}</h3></div><div><div class="hero">${n(l.me.pts)}</div><p>points and ${l.me.wins} win${l.me.wins===1?'':'s'} in ${l.me.games} game${l.me.games===1?'':'s'}.${l.rank===1?'':` Champion: ${esc(l.champ)}.`}</p></div></section>`),
+  `<section class="sl y"><div><div class="eb">Your trophy cabinet</div><h3>${un.length} achievement${un.length===1?'':'s'} this year</h3></div><ul>${un.slice(0,6).map(u=>`<li><span>${esc(ACH.find(a=>a.id===u.a).n)}</span><span>${esc(u.g)}</span></li>`).join('')||'<li><span>Plenty left to earn</span><span></span></li>'}</ul><p style="margin-top:12px">${leagues.length>1?`Your best league: ${esc(leagues[0].name)}. `:''}See you on the road in ${year+1}.</p></section>`];
+ return seg+yb+(skipped.length?`<p class="muted" style="font-size:14px">Not included: ${skipped.map(esc).join(', ')}. Link yourself to a player there to count it.</p>`:'')+slidesView(SL);
+}
 function vWrapped(){
- const seg=`<div class="seg" style="margin-bottom:14px"><button data-act="wmode" data-m="year" class="${wmode==='year'?'on':''}">Yearly Wrapped</button><button data-act="wmode" data-m="month" class="${wmode==='month'?'on':''}">Monthly recaps</button></div>`;
+ const seg=`<div class="seg seg3" style="margin-bottom:14px"><button data-act="wmode" data-m="year" class="${wmode==='year'?'on':''}">This group</button><button data-act="wmode" data-m="month" class="${wmode==='month'?'on':''}">Monthly</button><button data-act="wmode" data-m="mine" class="${wmode==='mine'?'on':''}">My year</button></div>`;
+ if(wmode==='mine')return vMine(seg);
  const months=doneMonths();
  if(wmode==='month'){
   if(!months.length)return seg+emptyBox(`Your first monthly recap shows up when ${MONL[new Date().getMonth()]} ends. Keep spotting.`);
@@ -524,14 +566,15 @@ function vWrapped(){
 
 /* ---------- onboarding ----------
    Bump OB_V when something changes enough to show people again; add a WHATSNEW entry for it. */
-const OB_V=2,OBK='punchbuggy.onboarding';
+const OB_V=3,OBK='punchbuggy.onboarding';
 const OB=[
  {art:'<img src="logo.svg" alt="" class="ob-logo">',t:'Welcome to Punch Buggy',p:'The road-trip game where every yellow vehicle counts. Spot one, shout the call first, and score.'},
  {art:`<div class="ob-icons">${['car','beetle','truck','plane'].map(t=>`<div>${ico(t)}<b>+${T[t].pts}</b></div>`).join('')}</div>`,t:'Four ways to score',p:'Yellow car +1 and Beetle +10: shout “Punch buggy!”. Yellow truck +1: “Buggy punch!”. Yellow plane +20: “Sky buggy!”.'},
  {art:'<div class="ob-big">2+</div>',t:'One scorekeeper, two or more players',p:'Whoever starts the game keeps score for everyone. The others watch the score live on their phones and can tap Take over scoring when you switch drivers.'},
- {art:'<div class="ob-code">K7P2QM</div>',t:'Play as a group',p:'Create a group from the Home tab and share its invite code. Everyone who joins becomes a player automatically. You can be in more than one group.'},
- {art:`<div class="ob-icons">${ico('plane')}</div>`,t:'Achievements and Wrapped',p:'Unlock 16 achievements as you play. Every finished month gets a recap, and your full-year Wrapped opens on December 1.'}];
-const WHATSNEW={2:[
+ {art:'<div class="ob-code">K7P2QM</div>',t:'Groups are leagues',p:'A group is the people you usually play with. It keeps its own standings, achievements and Wrapped. Share its invite code and everyone who joins becomes a player. Most people need just one, but you can start another for a big trip.'},
+ {art:`<div class="ob-icons">${ico('plane')}</div>`,t:'Achievements and Wrapped',p:'Unlock 16 achievements as you play. Every finished month gets a recap, your full-year Wrapped opens on December 1, and My year adds up every group you play in.'}];
+const WHATSNEW={3:[
+ {art:'<div class="ob-code">MAIN</div>',t:'What’s new: groups are leagues',p:'Each group keeps its own standings and Wrapped. Pick a main group on Home and the app opens to it. Wrapped now has My year, your totals across every group.'}],2:[
  {art:'<img src="logo.svg" alt="" class="ob-logo">',t:'What’s new',p:'A Home tab (tap the logo any time), more than one group, automatic players when someone joins, results on every phone when a game ends, and monthly recaps.'}]};
 let obSlides=null,obI=0;
 function obStart(force){
@@ -613,10 +656,11 @@ const A={
  kick:el=>{const id=el.dataset.id,nm=H.memberNames[id];modal(`<h3>Remove ${esc(nm)}?</h3><p class="muted">They lose access to this group's games. You can invite them back later.</p>`,[{l:'Remove',c:'r',f:()=>{write(api.removeMember(id))}},{l:'Cancel',c:'ghost'}])},
  leaveH:()=>modal(`<h3>Leave ${esc(H.name)}?</h3><p class="muted">You'll lose access to its games, but they stay with the group for everyone else.${H.members.length===1?' You\'re the only member, so nobody will be able to see these games.':''}</p>`,[{l:'Leave',c:'r',f:()=>{write(api.leaveHousehold())}},{l:'Stay',c:'ghost'}]),
  year:el=>{year=+el.dataset.y;slide=0;render()},
- wmode:el=>{wmode=el.dataset.m;slide=0;render()},
+ wmode:el=>{wmode=el.dataset.m;slide=0;if(wmode==='mine')myYear=null;render()},
  wmonth:el=>{wmonth=+el.dataset.k;slide=0;render()},
  linkMe:el=>{const id=el.dataset.id;setRoster(S.roster.map(p=>p.id===id?{...p,uid:me.uid}:(p.uid===me.uid?{...p,uid:null}:p)));toast('<b>Linked</b>Your points now follow your account.');render()},
  addMe:()=>{setRoster([...S.roster,{id:newId(),uid:me.uid,name:first().slice(0,24),color:COLORS[S.roster.length%COLORS.length]}]);render()},
+ setMain:el=>{mainG=el.dataset.id;api&&write(api.setMain(el.dataset.id));toast('<b>Main group set</b>The app will open to it.');render()},
  switchG:el=>{if(active()&&!confirmLeaveGame())return;api&&write(api.switchGroup(el.dataset.id));demo=null;tab='home';window.scrollTo(0,0)},
  obOpen:()=>obStart(true),
  obNext:()=>{if(obI<obSlides.length-1){obI++;obRender()}else obDone()},
@@ -680,17 +724,21 @@ if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith('PASTE')){PB.setAuth('unconf
 
   const uRef=()=>doc(fs,'users',user.uid);
   // every group this person belongs to, newest list from their user record
-  async function myGroupIds(){const s=await getDoc(uRef());if(!s.exists())return[];const d=s.data();const ids=[...(d.households||[])];if(d.householdId&&!ids.includes(d.householdId))ids.unshift(d.householdId);return ids}
+  let mainG=null;
+  async function myGroupIds(){const s=await getDoc(uRef());if(!s.exists())return[];const d=s.data();mainG=d.mainGroup||null;const ids=[...(d.households||[])];if(d.householdId&&!ids.includes(d.householdId))ids.unshift(d.householdId);return ids}
   async function refreshGroups(){
    try{const ids=await myGroupIds(),out=[],gone=[];
     for(const id of ids){try{const s=await getDoc(doc(fs,'households',id));const d=s.exists()&&s.data();if(d&&(d.members||[]).includes(user.uid))out.push({id,name:d.name,count:(d.members||[]).length});else gone.push(id)}catch(e){gone.push(id)}}
-    if(gone.length)setDoc(uRef(),{households:arrayRemove(...gone)},{merge:true}).catch(()=>{});
-    PB.groups(out);return out}catch(e){return[]}
+    if(gone.length)setDoc(uRef(),{households:arrayRemove(...gone),...(gone.includes(mainG)?{mainGroup:null}:{})},{merge:true}).catch(()=>{});
+    if(gone.includes(mainG))mainG=null;
+    // the first group someone has is their main league until they pick another
+    if(!mainG&&out.length){mainG=out[0].id;setDoc(uRef(),{mainGroup:mainG},{merge:true}).catch(()=>{})}
+    PB.groups(out,mainG);return out}catch(e){return[]}
   }
   async function goTo(h){await setDoc(uRef(),{householdId:h,households:arrayUnion(h)},{merge:true});listen(h);refreshGroups()}
   async function kicked(){const gone=hid;stop();hid=null;forget();
    await setDoc(uRef(),{householdId:null,...(gone?{households:arrayRemove(gone)}:{})},{merge:true}).catch(()=>{});
-   const left=await refreshGroups();if(left.length)goTo(left[0].id);else PB.needHousehold()}
+   const left=await refreshGroups();if(left.length)goTo((left.find(x=>x.id===mainG)||left[0]).id);else PB.needHousehold()}
   function listen(h){
    stop();hid=h;remember(h);
    subs.push(onSnapshot(hRef(),s=>{
@@ -738,8 +786,18 @@ if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith('PASTE')){PB.setAuth('unconf
    async leaveHousehold(){const h=hid;stop();hid=null;forget();
     await updateDoc(doc(fs,'households',h),{members:arrayRemove(user.uid),['memberNames.'+user.uid]:deleteField()});
     await setDoc(uRef(),{householdId:null,households:arrayRemove(h)},{merge:true});
-    const left=await refreshGroups();if(left.length)goTo(left[0].id);else PB.needHousehold()},
+    const left=await refreshGroups();if(left.length)goTo((left.find(x=>x.id===mainG)||left[0]).id);else PB.needHousehold()},
    switchGroup:h=>goTo(h),
+   setMain:h=>setDoc(uRef(),{mainGroup:h},{merge:true}).then(refreshGroups),
+   // every game in every group this person is in, for the personal "My year" Wrapped
+   async allGroups(){
+    const ids=await myGroupIds(),out=[];
+    for(const id of ids){try{
+     const hs=await getDoc(doc(fs,'households',id));if(!hs.exists())continue;const d=hs.data();if(!(d.members||[]).includes(user.uid))continue;
+     const gs=(await getDocs(collection(fs,'households',id,'games'))).docs.map(x=>({...x.data(),id:x.id}));
+     out.push({id,name:d.name,roster:d.roster||[],games:gs});
+    }catch(e){}}
+    return out},
    removeMember:uid=>updateDoc(hRef(),{members:arrayRemove(uid),['memberNames.'+uid]:deleteField()}),
    renameHousehold:name=>updateDoc(hRef(),{name}).then(refreshGroups),
    async newInvite(old){const code=mkCode();await setDoc(doc(fs,'invites',code),{hid,created:Date.now()});await updateDoc(hRef(),{inviteCode:code});if(old)deleteDoc(doc(fs,'invites',old)).catch(()=>{})},
@@ -757,7 +815,10 @@ if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith('PASTE')){PB.setAuth('unconf
    let cached=null;try{cached=localStorage.getItem(HK())}catch(e){}
    if(cached)listen(cached);
    try{
-    const s=await getDoc(doc(fs,'users',u.uid));const h=s.exists()?s.data().householdId:null;
+    const s=await getDoc(doc(fs,'users',u.uid));const ud=s.exists()?s.data():{};
+    // open to the main league when there is one
+    const h=(ud.mainGroup&&(ud.households||[]).includes(ud.mainGroup))?ud.mainGroup:(ud.householdId||null);
+    if(h&&ud.householdId!==h)setDoc(uRef(),{householdId:h},{merge:true}).catch(()=>{});
     if(h&&h!==hid)listen(h);
     if(!h){const left=await refreshGroups();if(left.length)goTo(left[0].id);else{stop();hid=null;forget();PB.needHousehold()}}
     else{refreshGroups();setDoc(uRef(),{households:arrayUnion(h)},{merge:true}).catch(()=>{})}
