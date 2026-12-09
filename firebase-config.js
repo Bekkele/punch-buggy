@@ -1,11 +1,10 @@
-// Paste your Firebase web app settings here (Firebase console → Project settings → Your apps).
+// Firebase web app settings (Firebase console → Project settings → Your apps).
 // These values are meant to be public; your data is protected by the Firestore rules.
-// Until this is filled in, the game still works and saves on the phone only.
 window.FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "your-project.firebaseapp.com",
-  projectId: "your-project",
-  storageBucket: "your-project.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyB6WAvub1gU2qCK6e8kw_fQVRWT6dildBM",
+  authDomain: "punch-buggy-7bd98.firebaseapp.com",
+  projectId: "punch-buggy-7bd98",
+  storageBucket: "punch-buggy-7bd98.firebasestorage.app",
+  messagingSenderId: "425209775200",
+  appId: "1:425209775200:web:8b4c51fa58d9c6cba32f05"
 };
