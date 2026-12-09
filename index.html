@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Punch Buggy</title>
-<meta name="theme-color" content="#ffd21f">
+<meta name="theme-color" content="#ffd51c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="alternate icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Punch Buggy">
@@ -18,7 +18,7 @@
    PICTURE: the live scoreboard itself, with drawn yellow vehicles as buttons.
    COLOUR/TYPE: sign yellow, asphalt ink, punch red; Archivo Black over Archivo.
    LAYOUT: one phone column, sticky bottom nav, cards stacked. */
-:root{color-scheme:light dark;--y:#ffd21f;--y2:#ffe46b;--asph:#17181c;--red:#e8432e;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#17181c,#f4f2ea);--card:light-dark(#f4f3ef,#1d1f25);--line:light-dark(#e2e0d8,#2e3139);--mute:light-dark(#5c5e66,#a4a6ae);--hdr:light-dark(#ffd21f,#1b1c21);--hink:light-dark(#17181c,#ffd21f)}
+:root{color-scheme:light dark;--y:#ffd51c;--y2:#ffe46b;--asph:#181914;--bk:light-dark(#181914,#f4f2ea);--red:#e8432e;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#17181c,#f4f2ea);--card:light-dark(#f4f3ef,#1d1f25);--line:light-dark(#e2e0d8,#2e3139);--mute:light-dark(#5c5e66,#a4a6ae);--hdr:light-dark(#ffd51c,#1b1c21);--hink:light-dark(#17181c,#ffd21f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
@@ -33,10 +33,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
-  <symbol id="i-car" viewBox="0 0 64 40"><path d="M5 29V25Q5 21 10 20L15 13Q17 10 22 10H38Q43 10 46 14L51 20Q59 21 59 26V29Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 19L23 13H31V19ZM34 19V13H40Q42 13 43 15L46 19Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="18" cy="30" r="5.5" fill="#17181c"/><circle cx="46" cy="30" r="5.5" fill="#17181c"/><circle cx="18" cy="30" r="2" fill="#ddd"/><circle cx="46" cy="30" r="2" fill="#ddd"/></symbol>
-  <symbol id="i-beetle" viewBox="0 0 64 40"><path d="M5 30Q4 23 12 21Q17 7 32 7Q47 7 52 21Q60 23 59 30Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M19 21Q22 12 31 11V21ZM34 21V11Q42 12 45 21Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="17" cy="30" r="5.5" fill="#17181c"/><circle cx="47" cy="30" r="5.5" fill="#17181c"/><circle cx="17" cy="30" r="2" fill="#ddd"/><circle cx="47" cy="30" r="2" fill="#ddd"/></symbol>
-  <symbol id="i-truck" viewBox="0 0 64 40"><path d="M3 6H37V30H3Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 13H49L58 22V30H37Z" fill="var(--y2)" stroke="#17181c" stroke-width="2.5" stroke-linejoin="round"/><path d="M41 16H48L53 22H41Z" fill="#9ad3f0" stroke="#17181c" stroke-width="2"/><circle cx="13" cy="31" r="5" fill="#17181c"/><circle cx="48" cy="31" r="5" fill="#17181c"/><circle cx="13" cy="31" r="1.8" fill="#ddd"/><circle cx="48" cy="31" r="1.8" fill="#ddd"/></symbol>
-  <symbol id="i-plane" viewBox="0 0 64 40"><path d="M4 21Q4 17 10 17H50Q60 17 61 21Q60 25 50 25H10Q4 25 4 21Z" fill="var(--y)" stroke="#17181c" stroke-width="2.5"/><path d="M26 17L36 3H42L37 17ZM26 25L36 38H42L37 25ZM8 17L5 9H10L15 17Z" fill="var(--y2)" stroke="#17181c" stroke-width="2.2" stroke-linejoin="round"/><circle cx="52" cy="21" r="2" fill="#9ad3f0" stroke="#17181c" stroke-width="1.5"/></symbol>
+  <symbol id="i-car" viewBox="0 0 169 85"><path d="M18.7123 51.4479L33.679 27.1271H106.641L130.027 51.4479L152.477 56.125L159.96 67.35L153.412 74.8333H142.187C142.187 70.1197 140.315 65.599 136.982 62.266C133.649 58.9329 129.128 57.0604 124.414 57.0604C119.701 57.0604 115.18 58.9329 111.847 62.266C108.514 65.599 106.641 70.1197 106.641 74.8333H63.6123C63.6123 70.1197 61.7398 65.599 58.4067 62.266C55.0737 58.9329 50.5531 57.0604 45.8394 57.0604C41.1257 57.0604 36.6051 58.9329 33.272 62.266C29.939 65.599 28.0665 70.1197 28.0665 74.8333H14.9706L7.4873 65.4792L18.7123 51.4479ZM47.7102 34.6104L37.4206 51.4479H76.7081V34.6104H47.7102ZM85.1269 34.6104V51.4479H117.866L101.964 34.6104H85.1269Z" fill="var(--y)"/><path d="M45.8394 84.1875C52.0388 84.1875 57.0644 79.1619 57.0644 72.9625C57.0644 66.7631 52.0388 61.7375 45.8394 61.7375C39.64 61.7375 34.6144 66.7631 34.6144 72.9625C34.6144 79.1619 39.64 84.1875 45.8394 84.1875Z" fill="var(--y)"/><path d="M124.414 84.1875C130.614 84.1875 135.639 79.1619 135.639 72.9625C135.639 66.7631 130.614 61.7375 124.414 61.7375C118.215 61.7375 113.189 66.7631 113.189 72.9625C113.189 79.1619 118.215 84.1875 124.414 84.1875Z" fill="var(--y)"/></symbol>
+  <symbol id="i-beetle" viewBox="0 0 169 85"><path d="M19.6477 57.0604C21.5186 41.1583 29.0019 33.675 42.0977 31.8042C51.4519 12.1604 65.4831 3.74167 86.9977 3.74167C109.448 3.74167 126.285 14.0313 138.446 35.5458C150.606 38.3521 158.089 45.8354 159.96 57.0604L155.283 66.4146H143.123C143.123 61.7009 141.25 57.1803 137.917 53.8472C134.584 50.5142 130.063 48.6417 125.35 48.6417C120.636 48.6417 116.116 50.5142 112.782 53.8472C109.449 57.1803 107.577 61.7009 107.577 66.4146H61.7415C61.7415 61.7009 59.869 57.1803 56.5359 53.8472C53.2028 50.5142 48.6822 48.6417 43.9686 48.6417C39.2549 48.6417 34.7343 50.5142 31.4012 53.8472C28.0681 57.1803 26.1956 61.7009 26.1956 66.4146H14.9706L8.42273 59.8667L19.6477 57.0604ZM52.3873 31.8042H84.1915V13.0958C70.1602 14.0313 59.8706 19.6438 52.3873 31.8042ZM91.6748 31.8042H126.285C116.931 19.6438 105.706 14.0313 91.6748 13.0958V31.8042Z" fill="var(--bk)"/><path d="M43.9685 76.7042C50.1679 76.7042 55.1935 71.6786 55.1935 65.4792C55.1935 59.2798 50.1679 54.2542 43.9685 54.2542C37.7691 54.2542 32.7435 59.2798 32.7435 65.4792C32.7435 71.6786 37.7691 76.7042 43.9685 76.7042Z" fill="var(--bk)"/><path d="M125.35 76.7042C131.549 76.7042 136.575 71.6786 136.575 65.4792C136.575 59.2798 131.549 54.2542 125.35 54.2542C119.15 54.2542 114.125 59.2798 114.125 65.4792C114.125 71.6786 119.15 76.7042 125.35 76.7042Z" fill="var(--bk)"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 169 85"><path d="M13.0999 16.8375H99.1582V63.6083H13.0999V16.8375ZM104.771 33.675H130.962L152.477 52.3833V63.6083H104.771V33.675ZM115.06 40.2229V52.3833H142.187L129.092 40.2229H115.06Z" fill="var(--y)"/><path d="M40.227 76.7041C46.4263 76.7041 51.452 71.6785 51.452 65.4791C51.452 59.2798 46.4263 54.2542 40.227 54.2542C34.0276 54.2542 29.002 59.2798 29.002 65.4791C29.002 71.6785 34.0276 76.7041 40.227 76.7041Z" fill="var(--y)"/><path d="M128.156 76.7041C134.355 76.7041 139.381 71.6785 139.381 65.4791C139.381 59.2798 134.355 54.2542 128.156 54.2542C121.957 54.2542 116.931 59.2798 116.931 65.4791C116.931 71.6785 121.957 76.7041 128.156 76.7041Z" fill="var(--y)"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 169 88" overflow="visible"><path d="M16.8415 43.0292H59.8706L94.481 13.0958H107.577L91.6748 43.0292H136.575L151.541 30.8687H159.96L151.541 50.5125L159.96 70.1562H151.541L136.575 57.9958H91.6748L107.577 87.9292H94.481L59.8706 57.9958H16.8415L6.55188 50.5125V43.0292L16.8415 35.5458V43.0292Z" fill="var(--y)"/></symbol>
  </defs>
 </svg>
 
@@ -44,6 +44,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .top{background:var(--hdr);color:var(--hink);position:relative;overflow:hidden}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px 18px}
 .top h1{font-size:30px;flex:1}
+.hlogo{width:52px;height:auto;flex:none}
+@media(max-width:440px){.top .wrap{gap:8px}.top h1{font-size:24px;white-space:nowrap}.hlogo{width:42px}.sync{font-size:12px;padding:4px 8px}}
 .top h1 small{display:block;font:600 13px Archivo,sans-serif;opacity:.75;margin-top:4px}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--hink) 0 28px,transparent 28px 48px)}
 .sync{font-size:13px;font-weight:600;background:rgba(127,127,127,.16);border-radius:99px;padding:5px 10px;white-space:nowrap}
@@ -53,7 +55,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:4px}
 .demo button{background:rgba(255,255,255,.2);padding:0 12px;min-height:36px}
 </style>
-<header class="top"><div class="wrap"><h1>Punch Buggy<small id="sub">Spot it. Shout it. Score it.</small></h1><span class="sync" id="sync" hidden></span><button class="tbtn" id="themeBtn" data-act="theme"></button></div></header>
+<header class="top"><div class="wrap"><img src="logo.svg" alt="" class="hlogo" width="52" height="47"><h1>Punch Buggy<small id="sub">Spot it. Shout it. Score it.</small></h1><span class="sync" id="sync" hidden></span><button class="tbtn" id="themeBtn" data-act="theme"></button></div></header>
 <div class="demo" id="demoBar" hidden><div class="wrap"><span>Showing sample data</span><button data-act="demoOff">Exit sample</button></div></div>
 
 <style>
@@ -80,14 +82,15 @@ input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);background:
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .seg button{font-weight:800}.seg .on{background:var(--y);color:var(--asph)}
 .rules{display:grid;gap:8px}
-.rule{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px}
-.rule svg{width:64px;height:40px}
+.rule{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px}
+.rule svg{width:72px;height:36px}
 .rule b{display:block}.pts{font-family:"Archivo Black";font-size:22px;white-space:nowrap}
 </style>
 <style>
 nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .welcome{text-align:center;padding:28px 0 20px}
 .welcome .art{width:min(300px,78vw);height:auto;aspect-ratio:64/40;display:block;margin:0 auto 18px}
+.welcome .logo-art{width:min(260px,66vw);height:auto;display:block;margin:0 auto 18px}
 .welcome .spin{width:120px;animation:drive 1.2s ease-in-out infinite alternate}@keyframes drive{to{transform:translateX(24px)}}
 .welcome h2{font-size:clamp(30px,8.5vw,44px);margin-bottom:12px}
 .welcome p{font-size:17px;max-width:30em;margin:0 auto 20px}
@@ -112,12 +115,12 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .act{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;min-height:76px;transition:transform .08s}
 .act:active{transform:scale(.94);background:var(--y)}
-.act svg{width:100%;max-width:58px;height:34px}
+.act svg{width:100%;max-width:64px;height:32px}
 .act span{font-size:13px;font-weight:800;line-height:1.1;margin-top:2px}
 .act em{font-style:normal;font-size:12px;color:var(--mute)}
 .pop{animation:pop .45s ease-out}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18);color:var(--red)}100%{transform:scale(1)}}
 .feed{list-style:none;padding:0;margin:0}.feed li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.feed svg{width:40px;height:25px;flex:none}.feed time{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
+.feed svg{width:44px;height:22px;flex:none}.feed time{margin-left:auto;color:var(--mute);font-size:13px;white-space:nowrap}
 .bar2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 </style>
 
@@ -144,7 +147,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .hg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
 .hg .d{font-weight:800}.hg .s{grid-column:1/-1;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .empty{text-align:center;padding:28px 16px}
-.empty svg{width:120px;height:75px}
+.empty svg{width:120px;height:60px}
 </style>
 
 <style>
@@ -154,9 +157,9 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .bd{border-radius:18px;padding:14px 12px;background:var(--card);border:1px solid var(--line);text-align:center}
 .bd .medal{width:64px;height:64px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:var(--line)}
-.bd .medal svg{width:46px;height:29px;filter:grayscale(1);opacity:.45}
+.bd .medal svg{width:46px;height:23px;filter:grayscale(1);opacity:.45}
 .bd.got{background:var(--y);color:var(--asph);border-color:var(--y)}
-.bd.got .medal{background:var(--asph)}.bd.got .medal svg{filter:none;opacity:1}
+.bd.got .medal{background:var(--asph);--bk:#f4f2ea}.bd.got .medal svg{filter:none;opacity:1}
 .bd b{display:block;font-size:16px}.bd p{margin:4px 0 0;font-size:13px;line-height:1.35}
 .bd .when{font-size:12px;font-weight:800;margin-top:6px}
 </style>
@@ -237,7 +240,7 @@ const ACH=[
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const ico=(t,cls='')=>`<svg class="${cls}" viewBox="0 0 64 40" aria-hidden="true"><use href="#i-${t}"/></svg>`;
+const ico=(t,cls='')=>`<svg class="${cls}" viewBox="0 0 169 85" aria-hidden="true"><use href="#i-${t}"/></svg>`;
 const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const fmtT=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const n=x=>x.toLocaleString();
@@ -263,7 +266,7 @@ const TH={auto:['Auto','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 
 function applyTheme(){
  const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;
  const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
- const m=$('meta[name=theme-color]');if(m)m.content=dark?'#1b1c21':'#ffd21f';
+ const m=$('meta[name=theme-color]');if(m)m.content=dark?'#1b1c21':'#ffd51c';
  const b=$('#themeBtn');b.innerHTML=`<svg viewBox="0 0 24 24">${TH[theme][1]}</svg><span>${TH[theme][0]}</span>`;b.setAttribute('aria-label','Display: '+TH[theme][0]+'. Tap to change.');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
@@ -324,10 +327,10 @@ function yearStats(y){
 /* ---------- gate screens ---------- */
 const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ico(t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>`;
 function vGate(){
- if(auth==='loading'||auth==='loadingH')return `<div class="welcome"><svg class="art spin" viewBox="0 0 64 40"><use href="#i-beetle"/></svg><p class="muted">Warming up the engine…</p></div>`;
+ if(auth==='loading'||auth==='loadingH')return `<div class="welcome"><img src="logo.svg" alt="" class="logo-art spin" style="width:140px"><p class="muted">Warming up the engine…</p></div>`;
  if(auth==='unconfigured')return `<div class="welcome"><h2>Almost ready</h2><p class="muted">Add your Firebase settings to firebase-config.js to turn on sign-in.</p></div>`;
  if(auth==='offline')return `<div class="welcome">${ico('beetle','art')}<h2>You're offline</h2><p class="muted">Connect to the internet once to sign in. After that, the game works without a signal.</p><button class="btn wide" data-act="reload">Try again</button></div>`;
- if(auth==='out')return `<div class="welcome">${ico('beetle','art')}<h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Your games are backed up and shared with your household.</p><button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
+ if(auth==='out')return `<div class="welcome"><img src="logo.svg" alt="Punch Buggy" class="logo-art"><h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Your games are backed up and shared with your household.</p><button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
  const l=legacy(),ln=l.games.filter(g=>!g.deleted).length;
  return `<div class="welcome" style="padding-bottom:8px"><h2>Set up your household</h2><p>A household is everyone who plays together. You'll share players, games, standings and Wrapped.</p></div>
  <section class="sec card"><h3 class="h3">Start a new household</h3><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="32" value="${esc((me&&me.name||'').split(' ')[0]+'\'s car')}" aria-label="Household name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Start</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
