@@ -1,6 +1,6 @@
 // Opens with no signal: pages come from the network when online (so updates show up),
 // and from the saved copy when offline. Libraries and fonts are cached after first use.
-const C='punchbuggy-v9';
+const C='punchbuggy-v10';
 const CORE=['./','index.html','firebase-config.js','manifest.webmanifest','icon-192.png','logo.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
