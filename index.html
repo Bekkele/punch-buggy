@@ -103,7 +103,8 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .watch span{flex:1 1 200px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .warn{color:light-dark(#b3261e,#ff8a80);font-weight:700}
-.homehead h2{font-size:clamp(28px,8vw,38px);margin-top:2px}
+.homehead h2{font-size:clamp(28px,8vw,38px);margin-top:2px;overflow-wrap:anywhere}
+.namerow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.editname{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;font-weight:800}.editname svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .live{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--y)}
 .live>div{flex:1 1 200px}
 .pick{border:2px dashed var(--y)}.pick .row .btn{min-height:44px}
@@ -372,7 +373,7 @@ const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ic
 const first=()=>((me&&me.name)||'Player').split(' ')[0];
 function vGroupForms(isFirst){
  const l=isFirst?legacy():{games:[]},ln=l.games.filter(g=>!g.deleted).length;
- return `<section class="sec card"><h3 class="h3">${isFirst?'Start a group':'Create a new group'}</h3><p class="muted" style="margin:4px 0 0;font-size:15px">For your family car, a road trip with friends, or the walk to school.</p><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="32" value="${isFirst?esc(first()+'\'s car'):''}" placeholder="Group name, e.g. Road trip 2027" aria-label="Group name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Create</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
+ return `<section class="sec card"><h3 class="h3">${isFirst?'Start a group':'Create a new group'}</h3><p class="muted" style="margin:4px 0 0;font-size:15px">For your family car, a road trip with friends, or the walk to school.</p><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="48" value="${isFirst?esc(first()+'\'s car'):''}" placeholder="Group name, e.g. Road trip 2027" aria-label="Group name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Create</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
  <section class="sec card"><h3 class="h3">Join a group</h3><p class="muted" style="margin:4px 0 0;font-size:15px">Ask someone in the group for their 6-letter invite code. It's on their Home tab.</p><form class="row" id="joinH" style="margin-top:10px"><input type="text" id="hCode" maxlength="8" placeholder="e.g. K7P2QM" autocapitalize="characters" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.1em"><button class="btn" type="submit" style="min-height:48px" ${busy?'disabled':''}>Join</button></form></section>`;
 }
 function vGate(){
@@ -393,7 +394,7 @@ function vHome(){
  const members=Object.entries(H.memberNames||{}).filter(([id])=>(H.members||[]).includes(id));
  const unlinked=S.roster.filter(p=>!p.uid);
  const others=groups.filter(x=>x.id!==H.id);
- return `<section class="sec homehead"><p class="muted" style="margin:0">Hi ${esc(first())}, you're playing in</p><h2>${esc(H.name)}</h2></section>
+ return `<section class="sec homehead"><p class="muted" style="margin:0">Hi ${esc(first())}, you're playing in</p><div class="namerow"><h2>${esc(H.name)}</h2><button class="btn ghost editname" data-act="renameH" aria-label="Rename this group"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Rename</button></div></section>
  ${g?`<section class="sec card live"><div><b>Game in progress</b><p class="muted" style="margin:2px 0 0">${g.players.map(id=>esc(nameOf(id,g))+' '+score(g,id)).join(' · ')}</p></div><button class="btn y" data-tab="play">Back to the game</button></section>`
    :`<section class="sec"><button class="btn y wide" data-tab="play">Start a game</button><p class="muted" style="text-align:center;margin:8px 0 0;font-size:14px">You need at least 2 players.</p></section>`}
  ${myPlayer()?'':`<section class="sec card pick"><h3 class="h3">Which player are you?</h3><p class="muted" style="margin:4px 0 10px;font-size:15px">Link yourself so your points and achievements follow your account.</p><div class="row">${unlinked.map(p=>`<button class="btn ghost" data-act="linkMe" data-id="${esc(p.id)}"><span class="dot" style="background:${esc(p.color)}"></span>&nbsp;${esc(p.name)}</button>`).join('')}<button class="btn" data-act="addMe">I'm new: add me as ${esc(first())}</button></div></section>`}
@@ -402,7 +403,7 @@ function vHome(){
   <div class="row"><div class="codebox" id="codeTx">${esc(H.inviteCode||'——')}</div><button class="btn" data-act="copyCode">Copy</button><button class="mini" data-act="newCode">New code</button></div>
   <p style="margin:16px 0 4px;font-weight:800">In this group</p>
   <ul class="feed" style="margin:0">${members.map(([id,nm])=>`<li><span class="dot" style="background:var(--y);border:2px solid var(--asph)"></span><span><b>${esc(nm)}</b>${id===me.uid?' (you)':''}${id===H.owner?' · owner':''}</span>${owner&&id!==me.uid?`<button class="mini" data-act="kick" data-id="${esc(id)}" style="margin-left:auto">Remove</button>`:''}</li>`).join('')}</ul>
-  <div class="row" style="margin-top:8px">${owner?'<button class="mini" data-act="renameH">Rename group</button>':''}<button class="mini" data-act="leaveH">Leave group</button></div>
+  <div class="row" style="margin-top:8px"><button class="mini" data-act="renameH">Rename group</button><button class="mini" data-act="leaveH">Leave group</button></div>
  </div></section>
  <section class="sec"><h2>Your groups</h2><div class="card glist">
   <div class="grow"><span><b>${esc(H.name)}</b><span class="muted"> · ${members.length} member${members.length===1?'':'s'}</span></span><span class="crown">Current</span></div>
@@ -564,7 +565,7 @@ function render(){
  if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
  const wr=$('#wr');if(wr){wr.scrollLeft=slide*(wr.clientWidth+12);wr.addEventListener('scroll',()=>{const i=Math.round(wr.scrollLeft/(wr.clientWidth+12));if(i!==slide){slide=i;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true})}
  const f=$('#addF');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('#addN').value.trim();if(!v)return;const p={id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]};setRoster([...S.roster,p]);sel.add(p.id);$('#addN').value='';render();$('#addN').focus()});
- const nh=$('#newH');if(nh)nh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hName').value.trim()||'Our car';if(!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to create a group.');return}busy=true;render();const firstG=!groups.length;try{await api.createHousehold(v.slice(0,32),firstG?legacy():{roster:[],games:[]});if(firstG)try{localStorage.setItem(LEGACY+'.migrated','1')}catch(e){};tab='home';toast('<b>Group created</b>Share the invite code below to add people.')}catch(err){PB.error(err.code||err.message)}busy=false;render()});
+ const nh=$('#newH');if(nh)nh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hName').value.trim()||'Our car';if(!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to create a group.');return}busy=true;render();const firstG=!groups.length;try{await api.createHousehold(v.slice(0,48),firstG?legacy():{roster:[],games:[]});if(firstG)try{localStorage.setItem(LEGACY+'.migrated','1')}catch(e){};tab='home';toast('<b>Group created</b>Share the invite code below to add people.')}catch(err){PB.error(err.code||err.message)}busy=false;render()});
  const jh=$('#joinH');if(jh)jh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hCode').value.trim();if(!v||!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to join a group.');return}busy=true;render();try{await api.joinHousehold(v);tab='home';toast('<b>You\'re in!</b>You\'ve been added as a player.')}catch(err){toast('<b>Couldn\'t join</b>'+esc(err.message||err.code))}busy=false;render()});
 }
 function setRoster(r){S.roster=r;if(H)H.roster=r;api&&write(api.setRoster(r))}
@@ -606,7 +607,7 @@ const A={
  takeover:()=>{const g=active();if(!g)return;g.scorer=me.uid;g.scorerName=me.name;write(api.updateGame(g.id,{scorer:me.uid,scorerName:me.name}));render();toast('<b>You\'re scoring</b>The buttons moved to this phone.')},
  end:()=>{const g=active();if(!g)return;modal(`<h3>End this game?</h3><p class="muted">Scores are saved to ${new Date(g.start).getFullYear()}'s standings.</p>`,[{l:'End game',c:'r',f:()=>{g.end=Date.now();endedHere.add(g.id);write(api.updateGame(g.id,{end:g.end}));sel=null;showResult(g)}},{l:'Keep playing',c:'ghost'}])},
  delGame:el=>{const g=S.games[el.dataset.id];if(!g)return;modal(`<h3>Delete this game?</h3><p class="muted">${fmtD(g.start)} · its points come off the standings for everyone in the group. This can't be undone.</p>`,[{l:'Delete',c:'r',f:()=>{g.deleted=true;write(api.updateGame(g.id,{deleted:true}));render()}},{l:'Cancel',c:'ghost'}])},
- renameH:()=>modal(`<h3>Rename group</h3><input type="text" id="hn" maxlength="32" value="${esc(H.name)}" aria-label="Group name" style="width:100%">`,[{l:'Save',c:'y',f:()=>{const v=$('#hn').value.trim();if(!v)return false;H.name=v;write(api.renameHousehold(v));render()}},{l:'Cancel',c:'ghost'}]),
+ renameH:()=>modal(`<h3>Rename group</h3><p class="muted" style="margin:0 0 10px">Make it easy to tell your groups apart. Everyone in the group sees the new name.</p><input type="text" id="hn" maxlength="48" value="${esc(H.name)}" aria-label="Group name" style="width:100%"><div class="row" style="margin-top:10px">${['Family car','Commute crew','Summer road trip','School run','Cottage drive'].map(x=>`<button class="mini sugg" type="button" data-s="${x}">${x}</button>`).join('')}</div>`,[{l:'Save',c:'y',f:()=>{const v=$('#hn').value.trim().slice(0,48);if(!v)return false;H.name=v;write(api.renameHousehold(v));groups=groups.map(x=>x.id===H.id?{...x,name:v}:x);toast('<b>Renamed</b>'+esc(v));render()}},{l:'Cancel',c:'ghost'}]),
  copyCode:async()=>{const c=H&&H.inviteCode;if(!c)return;try{await navigator.clipboard.writeText(c);toast('<b>Copied</b>Send it to whoever you want to invite.')}catch(e){toast('<b>Your code is '+esc(c)+'</b>Copying isn\'t allowed here, so type it in.')}},
  newCode:()=>modal('<h3>Make a new invite code?</h3><p class="muted">The old code stops working. People already in the household stay in.</p>',[{l:'New code',c:'y',f:()=>{write(api.newInvite(H.inviteCode))}},{l:'Cancel',c:'ghost'}]),
  kick:el=>{const id=el.dataset.id,nm=H.memberNames[id];modal(`<h3>Remove ${esc(nm)}?</h3><p class="muted">They lose access to this group's games. You can invite them back later.</p>`,[{l:'Remove',c:'r',f:()=>{write(api.removeMember(id))}},{l:'Cancel',c:'ghost'}])},
@@ -640,7 +641,7 @@ document.addEventListener('click',e=>{
  const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
  const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]&&!el.disabled)A[el.dataset.act](el);
 });
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true;const s=e.target.closest('.sugg');if(s){const i=$('#hn');if(i){i.value=s.dataset.s;i.focus()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true;if(tab==='wrapped'&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){if(e.key==='ArrowRight')go(slide+1);if(e.key==='ArrowLeft')go(slide-1)}});
 setInterval(()=>{if(auth==='in'&&tab==='play'&&active()&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
 const confirmLeaveGame=()=>true;
