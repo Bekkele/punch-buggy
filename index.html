@@ -109,7 +109,8 @@ nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
 .live{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:2px solid var(--y)}
 .live>div{flex:1 1 200px}
 .pick{border:2px dashed var(--y)}.pick .row .btn{min-height:44px}
-.glist{display:grid;gap:12px}.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--line);color:var(--ink);vertical-align:2px}.tag.main{background:var(--y);color:var(--asph)}.grow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.glist{display:grid;gap:12px}.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:99px;padding:2px 8px;background:var(--line);color:var(--ink);vertical-align:2px}.tag.main{background:var(--y);color:var(--asph)}.tag.guest{background:transparent;border:1.5px dashed var(--mute);color:var(--mute)}
+.prof{display:flex;gap:14px;align-items:center}.prof h2{font-size:clamp(24px,7vw,32px)}.avatar{width:64px;height:64px;border-radius:50%;background:var(--y);color:var(--asph);display:grid;place-items:center;font:400 30px 'Archivo Black';flex:none;border:3px solid var(--asph)}.grow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .locked h3{margin-bottom:6px}.locked .btn{margin:6px 4px 0}
 .ob{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.6);display:grid;place-items:center;padding:16px}
 .ob[hidden]{display:none}
@@ -214,7 +215,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,1fr);padding:0 4px}
+nav.tabs .wrap{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:0 4px}
+nav.tabs button[hidden]{display:none}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;min-height:64px;color:var(--mute);border-radius:0}
 nav.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs .on{color:var(--ink)}nav.tabs .on svg{stroke:var(--red)}
@@ -230,9 +232,8 @@ nav.tabs .on{color:var(--ink)}nav.tabs .on svg{stroke:var(--red)}
 <nav class="tabs" aria-label="Sections" hidden><div class="wrap">
  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Home</button>
  <button data-tab="play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Play</button>
- <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
- <button data-tab="awards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Awards</button>
- <button data-tab="wrapped"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-5-6-2s6 2 6 2c0 0 6 1 6-2s-4-2-6 2"/></svg>Wrapped</button>
+ <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+ <button data-tab="wrapped" id="wrapTab"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-5-6-2s6 2 6 2c0 0 6 1 6-2s-4-2-6 2"/></svg>Wrapped</button>
 </div></nav>
 <div class="toast" id="toast" role="status"><div id="toastTx"></div><button data-act="undo" id="toastUndo">Undo</button></div>
 <div class="ob" id="ob" hidden></div>
@@ -276,7 +277,7 @@ let S={roster:[],games:{}};   // live household data from the database
 let H=null,me=null,api=null,pending=false;
 let auth='loading';           // loading | unconfigured | offline | out | loadingH | setup | in
 let demo=null,tab='home',year=new Date().getFullYear(),who=null,mode='drive',sel=null,slide=0,busy=false;
-let groups=[],mainG=null,myYear=null,openIds=null,endedHere=new Set(),wmode='year',wmonth=null,linkTried=null;
+let ptab='stats',claim=null,claimBusy=false,groups=[],mainG=null,myYear=null,openIds=null,endedHere=new Set(),wmode='year',wmonth=null,linkTried=null;
 const D=()=>demo||S;
 const games=(src=D())=>Object.values(src.games).filter(g=>!g.deleted).sort((a,b)=>a.start-b.start);
 const active=()=>games(S).filter(g=>!g.end).pop();
@@ -303,7 +304,7 @@ window.PB={
  setAuth(s){auth=s;render()},
  signedIn(u){me=u;if(auth!=='in')auth='loadingH';render()},
  signedOut(){me=null;H=null;S={roster:[],games:{}};sel=null;auth='out';render()},
- needHousehold(){H=null;S={roster:[],games:{}};sel=null;auth='setup';render()},
+ needHousehold(){H=null;S={roster:[],games:{}};sel=null;auth='setup';render();if(claim)runClaim()},
  household(h){if(!h){PB.needHousehold();return}if(!H||H.id!==h.id){openIds=null;sel=null;linkTried=null}H=h;S.roster=h.roster||[];auth='in';autoLink();render()},
  groups(list,main){groups=list;mainG=main||null;render()},
  games(list,pend){
@@ -317,7 +318,29 @@ window.PB={
   openIds=new Set(open);render()},
  error(msg){toast('<b>Something went wrong</b>'+esc(msg))}
 };
+function readClaim(){try{const m=location.hash.match(/^#claim=([A-Z0-9]{4,8})\.([A-Za-z0-9_-]+)$/i);if(m){localStorage.setItem('punchbuggy.claim',JSON.stringify({code:m[1].toUpperCase(),pid:m[2]}));history.replaceState(null,'',location.pathname+location.search)}claim=JSON.parse(localStorage.getItem('punchbuggy.claim')||'null')}catch(e){}}
+readClaim();
+addEventListener('hashchange',()=>{readClaim();if(claim){if(auth==='in'||auth==='setup')runClaim();else render()}});
+async function runClaim(){
+ if(!claim||claimBusy||!api||!me)return;
+ const drop=()=>{claim=null;try{localStorage.removeItem('punchbuggy.claim')}catch(e){}};
+ if(!H||H.inviteCode!==claim.code){ // not in that group yet (or looking at another one): join it, then finish once it loads
+  claimBusy=true;
+  try{await api.joinHousehold(claim.code)}catch(e){toast('<b>Claim link didn\'t work</b>'+esc(e.message||'The group code may have changed.'));drop()}
+  claimBusy=false;return;
+ }
+ const R=S.roster,g=R.find(p=>p.id===claim.pid);drop();
+ if(!g){toast('<b>That guest is gone</b>Ask for a new claim link.');return}
+ if(g.uid&&g.uid!==me.uid){toast('<b>Already claimed</b>'+esc(g.name)+' is linked to someone else.');return}
+ if(g.uid===me.uid){toast('<b>Already yours</b>You are '+esc(g.name)+' in '+esc(H.name)+'.');return}
+ const old=R.find(p=>p.uid===me.uid);
+ let next=R.map(p=>p.id===g.id?{...p,uid:me.uid}:p);
+ if(old){next=next.filter(p=>p.id!==old.id);write(api.mergePlayer(old.id,g.id))} // fold a duplicate "me" into the guest
+ setRoster(next);linkTried=H.id;tab='home';
+ toast('<b>Welcome, '+esc(g.name)+'!</b>Your points in '+esc(H.name)+' are now yours.');render();
+}
 function autoLink(){
+ if(claim){runClaim();return}
  if(!H||!me||!api||linkTried===H.id)return;linkTried=H.id;
  const R=S.roster;if(R.some(p=>p.uid===me.uid))return;
  const f=first().toLowerCase(),full=(me.name||'').toLowerCase();
@@ -381,7 +404,7 @@ function vGate(){
  if(auth==='loading'||auth==='loadingH')return `<div class="welcome loader" role="status"><img src="logo.svg" alt="" class="logo-art spin" style="width:140px"><p class="muted">Warming up the engine…</p></div>`;
  if(auth==='unconfigured')return `<div class="welcome"><h2>Almost ready</h2><p class="muted">Add your Firebase settings to firebase-config.js to turn on sign-in.</p></div>`;
  if(auth==='offline')return `<div class="welcome">${ico('beetle','art')}<h2>You're offline</h2><p class="muted">Connect to the internet once to sign in. After that, the game works without a signal.</p><button class="btn wide" data-act="reload">Try again</button></div>`;
- if(auth==='out')return `<div class="welcome"><img src="logo.svg" alt="Punch Buggy" class="logo-art"><h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Play with 2 or more people, and your games are backed up and shared with your group.</p><button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button><p><button class="link" data-act="obOpen">How it works</button></p></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
+ if(auth==='out')return `<div class="welcome"><img src="logo.svg" alt="Punch Buggy" class="logo-art"><h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Play with 2 or more people, and your games are backed up and shared with your group.</p>${claim?'<p class="card" style="text-align:left"><b>You\'ve been invited to claim your spot.</b><br>Sign in and your guest player, with all its points, becomes yours.</p>':''}<button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button><p><button class="link" data-act="obOpen">How it works</button></p></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
  return `<div class="welcome" style="padding-bottom:8px"><h2>Hi ${esc(first())}! Find your group</h2><p>Groups work like leagues. Everyone in one shares players, games, standings, achievements and Wrapped. Start one for the people you play with most, or join one with an invite code.</p></div>
  ${vGroupForms(true)}
  <p class="muted" style="text-align:center">Signed in as ${esc(me&&me.email||me&&me.name)} · <button class="link" data-act="signOut">Sign out</button></p>`;
@@ -390,6 +413,19 @@ const G_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
 
 /* ---------- home ---------- */
 const myPlayer=()=>S.roster.find(p=>p.uid===me.uid);
+// Wrapped shows in the bar from December 1 until the end of January; recaps live in Profile the rest of the year
+const wrapSeason=()=>{const m=new Date().getMonth();return m===11||m===0};
+function vProfile(){
+ const P=myPlayer(),{list}=yearStats(new Date().getFullYear()),mine=P&&list.find(x=>x.id===P.id);
+ const A=P&&computeAch(games())[P.id],got=A?Object.keys(A.un).length:0;
+ if(ptab!=='awards')ptab='stats';
+ const seg=`<div class="seg" style="margin-bottom:16px"><button data-act="ptab" data-p="stats" class="${ptab==='stats'?'on':''}">Stats</button><button data-act="ptab" data-p="awards" class="${ptab==='awards'?'on':''}">Awards</button></div>`;
+ const body=ptab==='awards'?vAwards():vStats();
+ return `<section class="sec prof"><div class="avatar" aria-hidden="true">${esc(first().slice(0,1).toUpperCase())}</div><div><h2>${esc(me.name)}</h2><p class="muted" style="margin:2px 0 0">${esc(me.email)} · ${esc(P?P.name:'Not linked to a player')} in ${esc(H.name)}</p></div></section>
+ <section class="sec kpis"><div class="kpi"><div class="big">${mine?n(mine.pts):0}</div><div>your points this year</div></div><div class="kpi"><div class="big">${mine?mine.wins:0}</div><div>wins this year</div></div><div class="kpi"><div class="big">${mine?mine.games:0}</div><div>games this year</div></div><div class="kpi"><div class="big">${got}/${ACH.length}</div><div>achievements</div></div></section>
+ ${seg}${body}
+ <section class="sec" style="margin-top:28px"><h2>Account</h2><div class="card row" style="justify-content:space-between"><button class="btn ghost" data-act="obOpen">How Punch Buggy works</button><button class="btn ghost" data-act="signOut">Sign out</button></div></section>`;
+}
 function vHome(){
  const g=active(),owner=H.owner===me.uid;
  const members=Object.entries(H.memberNames||{}).filter(([id])=>(H.members||[]).includes(id));
@@ -406,11 +442,15 @@ function vHome(){
   <ul class="feed" style="margin:0">${members.map(([id,nm])=>`<li><span class="dot" style="background:var(--y);border:2px solid var(--asph)"></span><span><b>${esc(nm)}</b>${id===me.uid?' (you)':''}${id===H.owner?' · owner':''}</span>${owner&&id!==me.uid?`<button class="mini" data-act="kick" data-id="${esc(id)}" style="margin-left:auto">Remove</button>`:''}</li>`).join('')}</ul>
   <div class="row" style="margin-top:8px"><button class="mini" data-act="renameH">Rename group</button><button class="mini" data-act="leaveH">Leave group</button></div>
  </div></section>
+ <section class="sec"><h2>Players</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px"><b>Guests</b> are players without the app. Send a guest their claim link: when they sign in with Google, the guest becomes their account and keeps every point.</p><div class="card glist">
+  ${S.roster.map(p=>`<div class="grow"><span><span class="dot" style="background:${esc(p.color)};display:inline-block;vertical-align:-1px"></span> <b>${esc(p.name)}</b>${p.uid===me.uid?' <span class="muted">(you)</span>':''} <span class="tag ${p.uid?'':'guest'}">${p.uid?'Has the app':'Guest'}</span></span>${p.uid?'':`<button class="btn ghost" data-act="claimLink" data-id="${esc(p.id)}" style="min-height:40px">Copy claim link</button>`}</div>`).join('')||'<p class="muted" style="margin:0">No players yet.</p>'}
+  <form class="row" id="addG"><input type="text" id="addGN" placeholder="Guest name, e.g. Grandma" maxlength="24" autocomplete="off" aria-label="Guest name"><button class="btn" type="submit" style="min-height:48px">Add guest</button></form>
+ </div></section>
  <section class="sec"><h2>Your groups</h2><p class="muted" style="margin:-4px 0 10px;font-size:15px">Each group is its own league with separate standings and Wrapped. Your <b>main</b> group is the one the app opens to.</p><div class="card glist">
   ${[{id:H.id,name:H.name,count:members.length},...others].map(x=>`<div class="grow"><span><b>${esc(x.name)}</b><span class="muted"> · ${x.count} member${x.count===1?'':'s'}</span>${x.id===mainG?' <span class="tag main">Main</span>':''}${x.id===H.id?' <span class="tag">Playing now</span>':''}</span><span class="row" style="gap:6px">${x.id===mainG?'':`<button class="mini" data-act="setMain" data-id="${esc(x.id)}">Make main</button>`}${x.id===H.id?'':`<button class="btn ghost" data-act="switchG" data-id="${esc(x.id)}" style="min-height:40px">Switch</button>`}</span></div>`).join('')}
  </div></section>
  ${vGroupForms(false)}
- <section class="sec"><div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="obOpen">How Punch Buggy works</button><span><span class="muted" style="font-size:14px">${esc(me.email||me.name)}</span> <button class="mini" data-act="signOut">Sign out</button></span></div></section>`;
+`;
 }
 
 /* ---------- play ---------- */
@@ -420,9 +460,9 @@ function vSetup(){
  const cnt=[...sel].filter(id=>R.some(p=>p.id===id)).length;
  const last=games(S).filter(g=>g.end).slice(-1)[0];
  return `<section class="sec"><h2>Who's playing?</h2>
-  ${R.map(p=>`<div class="chip ${sel.has(p.id)?'on':''}"><button class="nm" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${sel.has(p.id)}"><span class="chk">${sel.has(p.id)?'✓':''}</span><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}${p.uid===me.uid?' <span class="muted" style="font-weight:600">(you)</span>':''}</button><button class="mini" data-act="rename" data-id="${esc(p.id)}">Rename</button>${p.uid?'':`<button class="mini" data-act="remove" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</div>`).join('')}
-  <p class="muted" style="font-size:14px;margin:6px 0 0">People in your group are added automatically. Add anyone else in the car here, even without the app.</p>
-  <form class="row" id="addF" style="margin-top:10px"><input type="text" id="addN" placeholder="Player name" maxlength="24" autocomplete="off" aria-label="New player name"><button class="btn" type="submit" style="min-height:48px">Add</button></form>
+  ${R.map(p=>`<div class="chip ${sel.has(p.id)?'on':''}"><button class="nm" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${sel.has(p.id)}"><span class="chk">${sel.has(p.id)?'✓':''}</span><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}${p.uid===me.uid?' <span class="muted" style="font-weight:600">(you)</span>':''}${p.uid?'':' <span class="tag guest">Guest</span>'}</button><button class="mini" data-act="rename" data-id="${esc(p.id)}">Rename</button>${p.uid?'':`<button class="mini" data-act="remove" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button>`}</div>`).join('')}
+  <p class="muted" style="font-size:14px;margin:6px 0 0">People in your group are added automatically. Add anyone else in the car as a guest; they can claim it later from Home.</p>
+  <form class="row" id="addF" style="margin-top:10px"><input type="text" id="addN" placeholder="Guest name" maxlength="24" autocomplete="off" aria-label="New guest player name"><button class="btn" type="submit" style="min-height:48px">Add guest</button></form>
  </section>
  <section class="sec"><h2>Where are you?</h2><div class="seg"><button data-act="mode" data-m="drive" class="${mode==='drive'?'on':''}">Driving</button><button data-act="mode" data-m="walk" class="${mode==='walk'?'on':''}">Walking</button></div></section>
  <section class="sec"><button class="btn y wide" data-act="start" ${cnt>=2?'':'disabled'}>Start game${cnt>=2?` with ${cnt}`:''}</button>
@@ -604,10 +644,15 @@ function render(){
  $('#sub').textContent=g?(g.scorer===me.uid?'Game on. You\'re the scorekeeper.':'Game on. Watching live.'):'Spot it. Shout it. Score it.';
  syncLabel();
  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- $('#main').innerHTML=!inApp?vGate():tab==='home'?vHome():tab==='play'?(g?vGame(g):vSetup()):tab==='stats'?vStats():tab==='awards'?vAwards():vWrapped();
+ if(tab==='wrapped'&&!wrapSeason())tab='home';
+ if(tab==='stats'||tab==='awards'){ptab=tab;tab='profile'}
+ $('#wrapTab').hidden=!wrapSeason();
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ $('#main').innerHTML=!inApp?vGate():tab==='home'?vHome():tab==='play'?(g?vGame(g):vSetup()):tab==='profile'?vProfile():vWrapped();
  if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
  const wr=$('#wr');if(wr){wr.scrollLeft=slide*(wr.clientWidth+12);wr.addEventListener('scroll',()=>{const i=Math.round(wr.scrollLeft/(wr.clientWidth+12));if(i!==slide){slide=i;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true})}
  const f=$('#addF');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('#addN').value.trim();if(!v)return;const p={id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]};setRoster([...S.roster,p]);sel.add(p.id);$('#addN').value='';render();$('#addN').focus()});
+ const ag=$('#addG');if(ag)ag.addEventListener('submit',e=>{e.preventDefault();const v=$('#addGN').value.trim();if(!v)return;setRoster([...S.roster,{id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]}]);toast('<b>Guest added</b>Copy their claim link to send it.');render();$('#addGN').focus()});
  const nh=$('#newH');if(nh)nh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hName').value.trim()||'Our car';if(!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to create a group.');return}busy=true;render();const firstG=!groups.length;try{await api.createHousehold(v.slice(0,48),firstG?legacy():{roster:[],games:[]});if(firstG)try{localStorage.setItem(LEGACY+'.migrated','1')}catch(e){};tab='home';toast('<b>Group created</b>Share the invite code below to add people.')}catch(err){PB.error(err.code||err.message)}busy=false;render()});
  const jh=$('#joinH');if(jh)jh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hCode').value.trim();if(!v||!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to join a group.');return}busy=true;render();try{await api.joinHousehold(v);tab='home';toast('<b>You\'re in!</b>You\'ve been added as a player.')}catch(err){toast('<b>Couldn\'t join</b>'+esc(err.message||err.code))}busy=false;render()});
 }
@@ -660,6 +705,11 @@ const A={
  wmonth:el=>{wmonth=+el.dataset.k;slide=0;render()},
  linkMe:el=>{const id=el.dataset.id;setRoster(S.roster.map(p=>p.id===id?{...p,uid:me.uid}:(p.uid===me.uid?{...p,uid:null}:p)));toast('<b>Linked</b>Your points now follow your account.');render()},
  addMe:()=>{setRoster([...S.roster,{id:newId(),uid:me.uid,name:first().slice(0,24),color:COLORS[S.roster.length%COLORS.length]}]);render()},
+ ptab:el=>{ptab=el.dataset.p;if(ptab==='awards'){const P=myPlayer();if(P)who=P.id}slide=0;render()},
+ claimLink:async el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p||!H.inviteCode)return;
+  const url=location.origin+location.pathname+'#claim='+H.inviteCode+'.'+p.id;
+  try{await navigator.clipboard.writeText(url);toast('<b>Claim link copied</b>Send it to '+esc(p.name)+'. It works once they sign in.')}
+  catch(e){modal(`<h3>Claim link for ${esc(p.name)}</h3><p class="muted">Copy this and send it to them.</p><input type="text" readonly value="${esc(url)}" style="width:100%" onclick="this.select()">`,[{l:'Done',c:'y'}])}},
  setMain:el=>{mainG=el.dataset.id;api&&write(api.setMain(el.dataset.id));toast('<b>Main group set</b>The app will open to it.');render()},
  switchG:el=>{if(active()&&!confirmLeaveGame())return;api&&write(api.switchGroup(el.dataset.id));demo=null;tab='home';window.scrollTo(0,0)},
  obOpen:()=>obStart(true),
@@ -789,6 +839,12 @@ if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith('PASTE')){PB.setAuth('unconf
     const left=await refreshGroups();if(left.length)goTo((left.find(x=>x.id===mainG)||left[0]).id);else PB.needHousehold()},
    switchGroup:h=>goTo(h),
    setMain:h=>setDoc(uRef(),{mainGroup:h},{merge:true}).then(refreshGroups),
+   async mergePlayer(from,to){
+    const gs=(await getDocs(collection(fs,'households',hid,'games'))).docs;
+    for(const d of gs){const g=d.data();if(!(g.players||[]).includes(from)&&!(g.events||[]).some(e=>e.p===from))continue;
+     const players=[...new Set((g.players||[]).map(p=>p===from?to:p))];
+     await updateDoc(d.ref,{players,events:(g.events||[]).map(e=>e.p===from?{...e,p:to}:e),updated:Date.now()})}
+   },
    // every game in every group this person is in, for the personal "My year" Wrapped
    async allGroups(){
     const ids=await myGroupIds(),out=[];
