@@ -1,9 +1,42 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Each signed-in person can only read and write their own games.
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signedIn() { return request.auth != null; }
+    function isMember(hid) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/households/$(hid)).data.members;
+    }
+    // Someone with a valid invite code may add only themselves to a household.
+    function joining(hid) {
+      let added = request.resource.data.members.removeAll(resource.data.members);
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberNames', 'joinCode'])
+        && added.hasOnly([request.auth.uid])
+        && resource.data.members.removeAll(request.resource.data.members).size() == 0
+        && get(/databases/$(database)/documents/invites/$(request.resource.data.joinCode)).data.hid == hid;
+    }
+
+    // Each person's own settings (and games from the earlier single-account version).
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+      match /{rest=**} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // Invite codes: anyone signed in can look one up by its exact code, never list them.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if isMember(request.resource.data.hid);
+      allow delete: if isMember(resource.data.hid);
+    }
+
+    // Households and their games: members only.
+    match /households/{hid} {
+      allow create: if signedIn() && request.resource.data.members == [request.auth.uid];
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow update: if signedIn() && (request.auth.uid in resource.data.members || joining(hid));
+      match /games/{gid} {
+        allow read, write: if isMember(hid);
+      }
     }
   }
 }

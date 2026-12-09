@@ -18,7 +18,7 @@
    PICTURE: the live scoreboard itself, with drawn yellow vehicles as buttons.
    COLOUR/TYPE: sign yellow, asphalt ink, punch red; Archivo Black over Archivo.
    LAYOUT: one phone column, sticky bottom nav, cards stacked. */
-:root{color-scheme:light dark;--y:#ffd21f;--y2:#ffe46b;--asph:#17181c;--red:#e8432e;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#17181c,#f4f2ea);--card:light-dark(#f4f3ef,#1d1f25);--line:light-dark(#e2e0d8,#2e3139);--mute:light-dark(#5c5e66,#a4a6ae)}
+:root{color-scheme:light dark;--y:#ffd21f;--y2:#ffe46b;--asph:#17181c;--red:#e8432e;--bg:light-dark(#ffffff,#121317);--ink:light-dark(#17181c,#f4f2ea);--card:light-dark(#f4f3ef,#1d1f25);--line:light-dark(#e2e0d8,#2e3139);--mute:light-dark(#5c5e66,#a4a6ae);--hdr:light-dark(#ffd21f,#1b1c21);--hink:light-dark(#17181c,#ffd21f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px;-webkit-tap-highlight-color:transparent}
@@ -41,17 +41,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </svg>
 
 <style>
-.top{background:var(--y);color:var(--asph);position:relative;overflow:hidden}
+.top{background:var(--hdr);color:var(--hink);position:relative;overflow:hidden}
 .top .wrap{display:flex;align-items:center;gap:12px;padding-block:14px 18px}
 .top h1{font-size:30px;flex:1}
 .top h1 small{display:block;font:600 13px Archivo,sans-serif;opacity:.75;margin-top:4px}
-.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--asph) 0 28px,transparent 28px 48px)}
-.sync{font-size:13px;font-weight:600;background:rgba(23,24,28,.1);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,var(--hink) 0 28px,transparent 28px 48px)}
+.sync{font-size:13px;font-weight:600;background:rgba(127,127,127,.16);border-radius:99px;padding:5px 10px;white-space:nowrap}
+.tbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:52px;min-height:48px;background:rgba(127,127,127,.16);color:inherit;font-size:11px;font-weight:800}
+.tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .demo{background:var(--red);color:#fff;font-size:14px;font-weight:600}
 .demo .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-block:4px}
 .demo button{background:rgba(255,255,255,.2);padding:0 12px;min-height:36px}
 </style>
-<header class="top"><div class="wrap"><h1>Punch Buggy<small id="sub">Spot it. Shout it. Score it.</small></h1><button class="sync" id="sync" style="min-height:32px">On this phone</button></div></header>
+<header class="top"><div class="wrap"><h1>Punch Buggy<small id="sub">Spot it. Shout it. Score it.</small></h1><span class="sync" id="sync" hidden></span><button class="tbtn" id="themeBtn" data-act="theme"></button></div></header>
 <div class="demo" id="demoBar" hidden><div class="wrap"><span>Showing sample data</span><button data-act="demoOff">Exit sample</button></div></div>
 
 <style>
@@ -81,6 +83,21 @@ input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);background:
 .rule{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px}
 .rule svg{width:64px;height:40px}
 .rule b{display:block}.pts{font-family:"Archivo Black";font-size:22px;white-space:nowrap}
+</style>
+<style>
+nav.tabs[hidden]{display:none}body.gate{padding-bottom:24px}
+.welcome{text-align:center;padding:28px 0 20px}
+.welcome .art{width:min(300px,78vw);height:auto;aspect-ratio:64/40;display:block;margin:0 auto 18px}
+.welcome .spin{width:120px;animation:drive 1.2s ease-in-out infinite alternate}@keyframes drive{to{transform:translateX(24px)}}
+.welcome h2{font-size:clamp(30px,8.5vw,44px);margin-bottom:12px}
+.welcome p{font-size:17px;max-width:30em;margin:0 auto 20px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px}.gbtn svg{background:#fff;border-radius:50%;padding:2px;width:26px;height:26px}
+.h3{font-size:20px}
+.link{color:inherit;text-decoration:underline;min-height:0;padding:0;font-weight:600}
+.codebox{font-family:"Archivo Black";font-size:22px;letter-spacing:.08em;flex:1 1 150px!important;background:var(--y);color:var(--asph);border-radius:12px;padding:6px 14px;flex:1;text-align:center;white-space:nowrap}
+.watch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.watch span{flex:1 1 200px}
+.btn:disabled{opacity:.5}
 </style>
 <main class="wrap" id="main"></main>
 
@@ -184,13 +201,13 @@ nav.tabs .on{color:var(--ink)}nav.tabs .on svg{stroke:var(--red)}
 .dlg{background:var(--bg);border-radius:22px;padding:20px;width:min(100%,460px);max-height:86vh;overflow:auto}
 .dlg h3{font-size:24px;margin-bottom:8px}.dlg .btns{display:grid;gap:8px;margin-top:16px}
 </style>
-<nav class="tabs" aria-label="Sections"><div class="wrap">
+<nav class="tabs" aria-label="Sections" hidden><div class="wrap">
  <button data-tab="play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Play</button>
  <button data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Stats</button>
  <button data-tab="awards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Awards</button>
  <button data-tab="wrapped"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-5-6-2s6 2 6 2c0 0 6 1 6-2s-4-2-6 2"/></svg>Wrapped</button>
 </div></nav>
-<div class="toast" id="toast" role="status"><div id="toastTx"></div><button data-act="undo">Undo</button></div>
+<div class="toast" id="toast" role="status"><div id="toastTx"></div><button data-act="undo" id="toastUndo">Undo</button></div>
 <div class="ov" id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -224,53 +241,46 @@ const ico=(t,cls='')=>`<svg class="${cls}" viewBox="0 0 64 40" aria-hidden="true
 const fmtD=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 const fmtT=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const n=x=>x.toLocaleString();
-const LS='punchbuggy.v1';
-let S={roster:[],rosterUpdated:0,games:{}};
-try{const r=JSON.parse(localStorage.getItem(LS)||'null');if(r&&r.games)S=Object.assign(S,r)}catch(e){}
-let demo=null,tab='play',year=new Date().getFullYear(),who=null,mode='drive',sel=null,slide=0;
-let dirty=new Set(),rosterDirty=false,timer=null;
+const LEGACY='punchbuggy.v1',THEME='punchbuggy.theme';
+
+/* ---------- state ---------- */
+let S={roster:[],games:{}};   // live household data from the database
+let H=null,me=null,api=null,pending=false;
+let auth='loading';           // loading | unconfigured | offline | out | loadingH | setup | in
+let demo=null,tab='play',year=new Date().getFullYear(),who=null,mode='drive',sel=null,slide=0,busy=false;
 const D=()=>demo||S;
 const games=(src=D())=>Object.values(src.games).filter(g=>!g.deleted).sort((a,b)=>a.start-b.start);
-const active=()=>games(S).find(g=>!g.end);
+const active=()=>games(S).filter(g=>!g.end).pop();
 const nameOf=(id,g)=>{const r=D().roster.find(p=>p.id===id)||S.roster.find(p=>p.id===id);return r?r.name:(g&&g.names&&g.names[id])||games().map(x=>x.names&&x.names[id]).find(Boolean)||'Former player'};
 const colorOf=id=>{const r=D().roster.find(p=>p.id===id);return r?r.color:'#6b6f7a'};
 const score=(g,id)=>g.events.reduce((s,e)=>s+(e.p===id?e.pts:0),0);
+function legacy(){try{if(localStorage.getItem(LEGACY+'.migrated'))return{roster:[],games:[]};const r=JSON.parse(localStorage.getItem(LEGACY)||'null');if(r&&r.games)return{roster:r.roster||[],games:Object.values(r.games)}}catch(e){}return{roster:[],games:[]}}
+const write=p=>{if(p&&p.catch)p.catch(e=>{console.error(e);toast('<b>Couldn\'t save</b>'+esc(e.code||e.message||'Try again'))})};
 
-function setSync(s){const el=$('#sync');el.textContent={local:'On this phone',signin:'Sign in to sync',syncing:'Syncing…',synced:'Synced',queued:'Saved · syncs later',error:'Saved on phone'}[s];el.dataset.act=s==='signin'?'signIn':''}
-function persist(){if(demo)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(timer);timer=setTimeout(flush,900)}
-function touchGame(g){g.updated=Date.now();dirty.add(g.id);persist()}
-function touchRoster(){S.rosterUpdated=Date.now();rosterDirty=true;persist()}
-/* remote = {getRoster(), getGames(), setRoster(obj), setGame(g)} supplied by the Firebase module */
-let remote=null,acct={configured:false,user:null};
+/* ---------- theme ---------- */
+let theme='auto';try{theme=localStorage.getItem(THEME)||'auto'}catch(e){}
+const TH={auto:['Auto','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],light:['Day','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],dark:['Night','<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']};
+function applyTheme(){
+ const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;
+ const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const m=$('meta[name=theme-color]');if(m)m.content=dark?'#1b1c21':'#ffd21f';
+ const b=$('#themeBtn');b.innerHTML=`<svg viewBox="0 0 24 24">${TH[theme][1]}</svg><span>${TH[theme][0]}</span>`;b.setAttribute('aria-label','Display: '+TH[theme][0]+'. Tap to change.');
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* ---------- bridge from the Firebase module ---------- */
 window.PB={
- attach(r,user){remote=r;acct.user=user;connect()},
- detach(){remote=null;acct.user=null;setSync('local');render()},
- configured(){acct.configured=true;if(!acct.user)setSync('signin');render()},
- authError(msg){toast('<b>Sign-in failed</b>'+esc(msg))}
+ bind(a){api=a},
+ setAuth(s){auth=s;render()},
+ signedIn(u){me=u;if(auth!=='in')auth='loadingH';render()},
+ signedOut(){me=null;H=null;S={roster:[],games:{}};sel=null;auth='out';render()},
+ needHousehold(){H=null;S={roster:[],games:{}};sel=null;auth='setup';render()},
+ household(h){if(!h){PB.needHousehold();return}H=h;S.roster=h.roster||[];auth='in';render()},
+ games(list,pend){const m={};list.forEach(g=>{g.events=(g.events||[]).slice().sort((a,b)=>a.at-b.at);m[g.id]=g});S.games=m;pending=pend;render()},
+ error(msg){toast('<b>Something went wrong</b>'+esc(msg))}
 };
-function flush(){
- if(!remote)return;
- let pending=0;const done=()=>{if(--pending<=0)setSync(navigator.onLine===false?'queued':'synced')};
- if(rosterDirty){rosterDirty=false;pending++;remote.setRoster({players:JSON.parse(JSON.stringify(S.roster)),updated:S.rosterUpdated}).then(done,()=>{rosterDirty=true;setSync('error')})}
- for(const id of [...dirty]){dirty.delete(id);const g=S.games[id];if(!g)continue;pending++;remote.setGame(JSON.parse(JSON.stringify(g))).then(done,()=>{dirty.add(id);setSync('error')})}
- if(pending)setSync(navigator.onLine===false?'queued':'syncing');
-}
-async function connect(){
- if(!remote)return;
- try{
-  setSync('syncing');
-  const [rs,gs]=await Promise.all([remote.getRoster(),remote.getGames()]);
-  if(rs){if((rs.updated||0)>(S.rosterUpdated||0)){S.roster=rs.players||[];S.rosterUpdated=rs.updated}else if((rs.updated||0)<(S.rosterUpdated||0))rosterDirty=true}
-  else if(S.roster.length)rosterDirty=true;
-  const seen=new Set();
-  for(const g of gs){const id=g.id;if(!id)continue;seen.add(id);const l=S.games[id];
-   if(!l||(g.updated||0)>(l.updated||0))S.games[id]=g;else if((l.updated||0)>(g.updated||0))dirty.add(id)}
-  for(const id in S.games)if(!seen.has(id))dirty.add(id);
-  try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
-  sel=null;setSync('synced');render();flush();
- }catch(e){setSync('error')}
-}
-window.addEventListener('online',()=>{if(remote){dirty.size||rosterDirty?flush():setSync('synced')}});
+function syncLabel(){const el=$('#sync');el.hidden=auth!=='in';el.textContent=!navigator.onLine?'Offline · saved':pending?'Syncing…':'Synced'}
+addEventListener('online',syncLabel);addEventListener('offline',syncLabel);
 
 /* ---------- achievements & stats ---------- */
 function computeAch(list){
@@ -311,30 +321,53 @@ function yearStats(y){
  return {gs,list:Object.values(P).sort((a,b)=>b.pts-a.pts||b.wins-a.wins)};
 }
 
-/* ---------- views ---------- */
+/* ---------- gate screens ---------- */
+const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ico(t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>`;
+function vGate(){
+ if(auth==='loading'||auth==='loadingH')return `<div class="welcome"><svg class="art spin" viewBox="0 0 64 40"><use href="#i-beetle"/></svg><p class="muted">Warming up the engine…</p></div>`;
+ if(auth==='unconfigured')return `<div class="welcome"><h2>Almost ready</h2><p class="muted">Add your Firebase settings to firebase-config.js to turn on sign-in.</p></div>`;
+ if(auth==='offline')return `<div class="welcome">${ico('beetle','art')}<h2>You're offline</h2><p class="muted">Connect to the internet once to sign in. After that, the game works without a signal.</p><button class="btn wide" data-act="reload">Try again</button></div>`;
+ if(auth==='out')return `<div class="welcome">${ico('beetle','art')}<h2>Every yellow car counts.</h2><p>Keep score for punch buggy on every drive and walk. Your games are backed up and shared with your household.</p><button class="btn y wide gbtn" data-act="signIn">${G_ICON}Sign in with Google</button></div><section class="sec"><h2>The rules</h2>${rulesCard()}</section>`;
+ const l=legacy(),ln=l.games.filter(g=>!g.deleted).length;
+ return `<div class="welcome" style="padding-bottom:8px"><h2>Set up your household</h2><p>A household is everyone who plays together. You'll share players, games, standings and Wrapped.</p></div>
+ <section class="sec card"><h3 class="h3">Start a new household</h3><form class="row" id="newH" style="margin-top:10px"><input type="text" id="hName" maxlength="32" value="${esc((me&&me.name||'').split(' ')[0]+'\'s car')}" aria-label="Household name"><button class="btn y" type="submit" style="min-height:48px" ${busy?'disabled':''}>Start</button></form>${ln?`<p class="muted" style="font-size:14px;margin:8px 0 0">Your ${ln} game${ln===1?'':'s'} saved on this phone will move into it.</p>`:''}</section>
+ <section class="sec card"><h3 class="h3">Join with an invite code</h3><p class="muted" style="margin:4px 0 0;font-size:15px">Someone in the household can find the code at the bottom of their Play screen.</p><form class="row" id="joinH" style="margin-top:10px"><input type="text" id="hCode" maxlength="8" placeholder="e.g. K7P2QM" autocapitalize="characters" autocomplete="off" aria-label="Invite code" style="text-transform:uppercase;letter-spacing:.1em"><button class="btn" type="submit" style="min-height:48px" ${busy?'disabled':''}>Join</button></form></section>
+ <p class="muted" style="text-align:center">Signed in as ${esc(me&&me.email||me&&me.name)} · <button class="link" data-act="signOut">Sign out</button></p>`;
+}
+const G_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h6a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.4-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>';
+
+/* ---------- main views ---------- */
 function vSetup(){
  const R=S.roster;
  if(sel===null)sel=new Set(R.map(p=>p.id));
  const last=games(S).filter(g=>g.end).slice(-1)[0];
- return `<section class="sec"><h2>Who's in the car?</h2>
-  ${R.length?R.map(p=>`<div class="chip ${sel.has(p.id)?'on':''}"><button class="nm" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${sel.has(p.id)}"><span class="chk">${sel.has(p.id)?'✓':''}</span><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button><button class="mini" data-act="rename" data-id="${esc(p.id)}">Rename</button><button class="mini" data-act="remove" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join(''):`<p class="muted">Add everyone who's playing. You'll keep the score for all of them.</p>`}
+ const owner=H&&H.owner===me.uid,members=Object.entries(H&&H.memberNames||{}).filter(([id])=>(H.members||[]).includes(id));
+ return `<section class="sec"><h2>Who's playing?</h2>
+  ${R.length?R.map(p=>`<div class="chip ${sel.has(p.id)?'on':''}"><button class="nm" data-act="toggle" data-id="${esc(p.id)}" aria-pressed="${sel.has(p.id)}"><span class="chk">${sel.has(p.id)?'✓':''}</span><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button><button class="mini" data-act="rename" data-id="${esc(p.id)}">Rename</button><button class="mini" data-act="remove" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join(''):`<p class="muted">Add everyone who plays, including people without the app. The scorekeeper taps for them.</p>`}
   <form class="row" id="addF" style="margin-top:10px"><input type="text" id="addN" placeholder="Player name" maxlength="24" autocomplete="off" aria-label="New player name"><button class="btn" type="submit" style="min-height:48px">Add</button></form>
  </section>
  <section class="sec"><h2>Where are you?</h2><div class="seg"><button data-act="mode" data-m="drive" class="${mode==='drive'?'on':''}">Driving</button><button data-act="mode" data-m="walk" class="${mode==='walk'?'on':''}">Walking</button></div></section>
  <section class="sec"><button class="btn y wide" data-act="start" ${[...sel].filter(id=>R.some(p=>p.id===id)).length?'':'disabled style="opacity:.5"'}>Start game</button>
-  ${last?`<p class="muted" style="text-align:center;margin:10px 0 0">Last game ${fmtD(last.start)}: ${winners(last).map(id=>esc(nameOf(id,last))).join(' & ')||'no winner'} ${winners(last).length?'won':''}</p>`:''}</section>
- <section class="sec"><h2>The rules</h2><div class="card rules">${TK.map(t=>`<div class="rule">${ico(t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>
-  <p class="muted" style="font-size:14px">Wrong call, no points. The scorekeeper's word is final.</p></section>
- ${acct.configured?`<section class="sec"><h2>Backup & sync</h2><div class="card row" style="justify-content:space-between">${acct.user?`<span>Signed in as <b>${esc(acct.user)}</b>. Games sync to every phone you sign in on.</span><button class="btn ghost" data-act="signOut">Sign out</button>`:`<span>Sign in so your history is backed up and follows you to a new phone.</span><button class="btn" data-act="signIn">Sign in with Google</button>`}</div></section>`:''}`;
+  <p class="muted" style="text-align:center;margin:10px 0 0;font-size:14px">${last?`Last game ${fmtD(last.start)}: ${winners(last).map(id=>esc(nameOf(id,last))).join(' & ')||'no winner'} ${winners(last).length?'won':''} · `:''}You'll be the scorekeeper. Anyone in the household can take over.</p></section>
+ <section class="sec"><h2>The rules</h2>${rulesCard()}<p class="muted" style="font-size:14px">Wrong call, no points. The scorekeeper's word is final.</p></section>
+ <section class="sec"><h2>Household</h2><div class="card">
+  <div class="row" style="justify-content:space-between"><b style="font-size:18px">${esc(H&&H.name)}</b>${owner?'<button class="mini" data-act="renameH">Rename</button>':''}</div>
+  <ul class="feed" style="margin:6px 0 14px">${members.map(([id,nm])=>`<li><span class="dot" style="background:var(--y);border:2px solid var(--asph)"></span><span><b>${esc(nm)}</b>${id===me.uid?' (you)':''}${id===H.owner?' · owner':''}</span>${owner&&id!==me.uid?`<button class="mini" data-act="kick" data-id="${esc(id)}" style="margin-left:auto">Remove</button>`:''}</li>`).join('')}</ul>
+  <p style="margin:0 0 6px;font-weight:800">Invite someone</p><p class="muted" style="margin:0 0 8px;font-size:14px">They open this site, sign in, and enter this code.</p>
+  <div class="row"><div class="codebox" id="codeTx">${esc(H&&H.inviteCode||'——')}</div><button class="btn" data-act="copyCode">Copy</button><button class="mini" data-act="newCode">New code</button></div>
+ </div>
+ <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:14px">${esc(me.email||me.name)}</span><span><button class="mini" data-act="leaveH">Leave household</button><button class="mini" data-act="signOut">Sign out</button></span></div></section>`;
 }
 function vGame(g){
+ const mine=!g.scorer||g.scorer===me.uid;
  const sc=g.players.map(id=>[id,score(g,id)]);const top=Math.max(...sc.map(x=>x[1]));
  const mins=Math.max(1,Math.round((Date.now()-g.start)/60000));
  const recent=g.events.slice(-6).reverse();
  return `<div class="game-h"><h2>${g.mode==='walk'?'On foot':'On the road'}</h2><span class="muted">${mins<60?mins+' min':Math.floor(mins/60)+' h '+(mins%60)+' min'} · ${g.events.length} spotted</span></div>
+ ${mine?'':`<div class="watch"><span><b>${esc(g.scorerName||'Someone')}</b> is keeping score. You're watching live.</span><button class="btn y" data-act="takeover">Take over scoring</button></div>`}
  ${g.players.map(id=>{const s=score(g,id);return `<div class="pl" style="--c:${esc(colorOf(id))}"><div class="pl-h"><span class="nm">${esc(nameOf(id,g))}</span>${s===top&&s>0?'<span class="crown">Leading</span>':''}<span class="sc" id="sc-${esc(id)}">${s}</span></div>
-  <div class="acts">${TK.map(t=>`<button class="act" data-act="pt" data-id="${esc(id)}" data-t="${t}" aria-label="${esc(nameOf(id,g))}: ${T[t].name}, ${T[t].pts} points">${ico(t)}<span>${T[t].short}</span><em>+${T[t].pts}</em></button>`).join('')}</div></div>`}).join('')}
- <div class="bar2"><button class="btn ghost" data-act="undo" ${g.events.length?'':'disabled style="opacity:.5"'}>Undo last</button><button class="btn r" data-act="end">End game</button></div>
+  ${mine?`<div class="acts">${TK.map(t=>`<button class="act" data-act="pt" data-id="${esc(id)}" data-t="${t}" aria-label="${esc(nameOf(id,g))}: ${T[t].name}, ${T[t].pts} points">${ico(t)}<span>${T[t].short}</span><em>+${T[t].pts}</em></button>`).join('')}</div>`:''}</div>`}).join('')}
+ ${mine?`<div class="bar2"><button class="btn ghost" data-act="undo" ${g.events.length?'':'disabled style="opacity:.5"'}>Undo last</button><button class="btn r" data-act="end">End game</button></div>`:''}
  <section class="sec" style="margin-top:22px"><h2>Latest calls</h2>${recent.length?`<ul class="feed">${recent.map(e=>`<li>${ico(e.t)}<span><b>${esc(nameOf(e.p,g))}</b> · ${T[e.t].short} +${e.pts}</span><time>${fmtT(e.at)}</time></li>`).join('')}</ul>`:'<p class="muted">Nothing yet. Eyes peeled.</p>'}</section>`;
 }
 function years(){const ys=new Set(games().map(g=>new Date(g.start).getFullYear()));ys.add(new Date().getFullYear());return [...ys].sort((a,b)=>b-a)}
@@ -376,7 +409,7 @@ function vWrapped(){
  const planeKing=list.slice().sort((a,b)=>b.c.plane-a.c.plane)[0];
  const P=computeAch(games());const un=[];for(const id in P)for(const a in P[id].un){const u=P[id].un[a];if(new Date(u.at).getFullYear()===year)un.push({id,a})}
  const hr=h=>new Date(2000,0,1,h).toLocaleTimeString(undefined,{hour:'numeric'});
- const S2=[
+ const SL=[
   `<section class="sl y"><div><div class="eb">Punch Buggy Wrapped</div><h3>${year} was a very yellow year.</h3></div><div><div class="hero">${n(ev.length)}</div><p>yellow things spotted across ${gs.length} game${gs.length===1?'':'s'}, for ${n(tot)} points.</p></div>${ico('beetle','art')}</section>`,
   `<section class="sl k"><div><div class="eb">The breakdown</div><h3>Mostly cars. Obviously.</h3></div><ul>${TK.map(t=>`<li><span>${T[t].short}s</span><span>${n(byT[t])}</span></li>`).join('')}</ul>${ico('car','art')}</section>`,
   `<section class="sl r"><div><div class="eb">Champion of the road</div><h3>${esc(nameOf(champ.id))}</h3></div><div><div class="hero">${n(champ.pts)}</div><p>points and ${champ.wins} win${champ.wins===1?'':'s'}. Everyone else: ${list.slice(1).map(p=>esc(nameOf(p.id))+' '+n(p.pts)).join(', ')||'nobody came close'}.</p></div></section>`,
@@ -385,18 +418,29 @@ function vWrapped(){
   `<section class="sl k"><div><div class="eb">Game of the year</div><h3>${esc(nameOf(best.id,best.g))} went off for ${best.s}.</h3></div><p>${fmtD(best.g.start)}, ${best.g.events.length} sightings in one ${best.g.mode==='walk'?'walk':'ride'}.${close?` The nail-biter: ${fmtD(close.g.start)}, decided by ${close.m} point${close.m===1?'':'s'}.`:''}</p>${ico('truck','art')}</section>`,
   `<section class="sl r"><div><div class="eb">Your buggy personality</div></div><div>${list.map(p=>{const[a,b]=persona(p);return `<div class="persona"><span>${esc(nameOf(p.id))}</span><b>${a}</b><span>${b}</span></div>`}).join('')}</div></section>`,
   `<section class="sl y"><div><div class="eb">Trophy cabinet</div><h3>${un.length} achievement${un.length===1?'':'s'} unlocked</h3></div><ul>${un.slice(0,6).map(u=>`<li><span>${esc(ACH.find(a=>a.id===u.a).n)}</span><span>${esc(nameOf(u.id))}</span></li>`).join('')||'<li><span>Plenty left to earn</span><span></span></li>'}</ul><p style="margin-top:12px">See you on the road in ${year+1}.</p></section>`];
- slide=Math.min(slide,S2.length-1);
- return yearBar()+`<div class="wr" id="wr" tabindex="0" aria-label="Wrapped slides">${S2.join('')}</div><div class="wnav"><button class="btn ghost" data-act="prev">Back</button><div class="dots">${S2.map((_,i)=>`<i class="${i===slide?'on':''}"></i>`).join('')}</div><button class="btn" data-act="next">Next</button></div>`;
+ slide=Math.min(slide,SL.length-1);
+ return yearBar()+`<div class="wr" id="wr" tabindex="0" aria-label="Wrapped slides">${SL.join('')}</div><div class="wnav"><button class="btn ghost" data-act="prev">Back</button><div class="dots">${SL.map((_,i)=>`<i class="${i===slide?'on':''}"></i>`).join('')}</div><button class="btn" data-act="next">Next</button></div>`;
 }
+
+/* ---------- render ---------- */
 function render(){
- const g=active();
- $('#demoBar').hidden=!demo;
- $('#sub').textContent=g?'Game on. You\'re the scorekeeper.':'Spot it. Shout it. Score it.';
+ const inApp=auth==='in';
+ // keep whatever the person is typing when live data re-renders the page
+ const fa=document.activeElement,keep=fa&&fa.id&&fa.tagName==='INPUT'&&$('#main').contains(fa)?{id:fa.id,v:fa.value,s:fa.selectionStart}:null;
+ const g=inApp&&active();
+ $('#demoBar').hidden=!demo||!inApp;
+ $('nav.tabs').hidden=!inApp;document.body.classList.toggle('gate',!inApp);
+ $('#sub').textContent=g?(g.scorer===me.uid?'Game on. You\'re the scorekeeper.':'Game on. Watching live.'):'Spot it. Shout it. Score it.';
+ syncLabel();
  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- $('#main').innerHTML=tab==='play'?(g?vGame(g):vSetup()):tab==='stats'?vStats():tab==='awards'?vAwards():vWrapped();
+ $('#main').innerHTML=!inApp?vGate():tab==='play'?(g?vGame(g):vSetup()):tab==='stats'?vStats():tab==='awards'?vAwards():vWrapped();
+ if(keep){const el=document.getElementById(keep.id);if(el){el.value=keep.v;el.focus();try{el.setSelectionRange(keep.s,keep.s)}catch(e){}}}
  const wr=$('#wr');if(wr){wr.scrollLeft=slide*(wr.clientWidth+12);wr.addEventListener('scroll',()=>{const i=Math.round(wr.scrollLeft/(wr.clientWidth+12));if(i!==slide){slide=i;document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true})}
- const f=$('#addF');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('#addN').value.trim();if(!v)return;const p={id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]};S.roster.push(p);sel.add(p.id);touchRoster();render();$('#addN').focus()});
+ const f=$('#addF');if(f)f.addEventListener('submit',e=>{e.preventDefault();const v=$('#addN').value.trim();if(!v)return;const p={id:newId(),name:v.slice(0,24),color:COLORS[S.roster.length%COLORS.length]};setRoster([...S.roster,p]);sel.add(p.id);$('#addN').value='';render();$('#addN').focus()});
+ const nh=$('#newH');if(nh)nh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hName').value.trim()||'Our car';if(!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to start a household.');return}busy=true;render();try{await api.createHousehold(v.slice(0,32),legacy());try{localStorage.setItem(LEGACY+'.migrated','1')}catch(e){}}catch(err){PB.error(err.code||err.message)}busy=false;render()});
+ const jh=$('#joinH');if(jh)jh.addEventListener('submit',async e=>{e.preventDefault();const v=$('#hCode').value.trim();if(!v||!api)return;if(!navigator.onLine){toast('<b>You\'re offline</b>Connect to join a household.');return}busy=true;render();try{await api.joinHousehold(v)}catch(err){toast('<b>Couldn\'t join</b>'+esc(err.message||err.code))}busy=false;render()});
 }
+function setRoster(r){S.roster=r;if(H)H.roster=r;api&&write(api.setRoster(r))}
 function modal(html,btns){
  $('#dlg').innerHTML=html+`<div class="btns">${btns.map((b,i)=>`<button class="btn ${b.c||''} wide" data-mb="${i}">${b.l}</button>`).join('')}</div>`;
  $('#ov').hidden=false;
@@ -404,7 +448,7 @@ function modal(html,btns){
  const inp=$('#dlg input');(inp||$('#dlg [data-mb]')).focus();
 }
 let tt;
-function toast(html){$('#toastTx').innerHTML=html;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
+function toast(html,undo){$('#toastTx').innerHTML=html;$('#toastUndo').hidden=!undo;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),3200)}
 
 /* ---------- actions ---------- */
 function makeDemo(){
@@ -415,28 +459,36 @@ function makeDemo(){
   const start=Math.min(d.getTime(),now-7.2e6),players=r()<.6?['d1','d2']:['d1','d2','d3'],dur=(15+r()*80)*60000,k=5+Math.floor(r()*24),ev=[];
   const bias=r();
   for(let j=0;j<k;j++){const x=r(),t=x<.7?'car':x<.86?'truck':x<.965?'beetle':'plane';const pr=r();let pi=pr<.38+bias*.15?0:pr<.8?1:2;if(pi>=players.length)pi=j%players.length;ev.push({p:players[pi],t,pts:T[t].pts,at:start+dur*j/k+r()*15000})}
-  ev.sort((a,b)=>a.at-b.at);gm['demo'+i]={id:'demo'+i,start,end:start+dur,mode:r()<.25?'walk':'drive',players,names:{},events:ev,updated:0}}
- return{roster,games:gm,rosterUpdated:0};
+  ev.sort((a,b)=>a.at-b.at);gm['demo'+i]={id:'demo'+i,start,end:start+dur,mode:r()<.25?'walk':'drive',players,names:{},events:ev}}
+ return{roster,games:gm};
 }
 const A={
+ theme:()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];try{localStorage.setItem(THEME,theme)}catch(e){}applyTheme()},
+ reload:()=>location.reload(),
+ signIn:()=>{api?api.signIn():toast('<b>Still loading</b>Give it a second and try again.')},
+ signOut:()=>modal('<h3>Sign out?</h3><p class="muted">Your games stay safe in your household. Sign in again any time to get back to them.</p>',[{l:'Sign out',c:'r',f:()=>{api&&api.signOut()}},{l:'Cancel',c:'ghost'}]),
  toggle:el=>{const id=el.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);render()},
  mode:el=>{mode=el.dataset.m;render()},
- rename:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Rename player</h3><input type="text" id="rn" maxlength="24" value="${esc(p.name)}" aria-label="Name" style="width:100%">`,[{l:'Save',c:'y',f:()=>{const v=$('#rn').value.trim();if(!v)return false;p.name=v;touchRoster();render()}},{l:'Cancel',c:'ghost'}])},
- remove:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Remove ${esc(p.name)}?</h3><p class="muted">Their past games and points stay in your history.</p>`,[{l:'Remove',c:'r',f:()=>{S.roster=S.roster.filter(x=>x!==p);sel.delete(p.id);touchRoster();render()}},{l:'Keep',c:'ghost'}])},
- start:()=>{const ids=S.roster.filter(p=>sel.has(p.id)).map(p=>p.id);if(!ids.length)return;const g={id:newId(),start:Date.now(),end:null,mode,players:ids,names:Object.fromEntries(ids.map(id=>[id,nameOf(id)])),events:[]};S.games[g.id]=g;touchGame(g);tab='play';render();window.scrollTo(0,0)},
- pt:el=>{const g=active();if(!g)return;const{id,t}=el.dataset;g.events.push({p:id,t,pts:T[t].pts,at:Date.now()});touchGame(g);try{navigator.vibrate&&navigator.vibrate(t==='plane'?[40,40,80]:30)}catch(e){}
+ rename:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Rename player</h3><input type="text" id="rn" maxlength="24" value="${esc(p.name)}" aria-label="Name" style="width:100%">`,[{l:'Save',c:'y',f:()=>{const v=$('#rn').value.trim();if(!v)return false;setRoster(S.roster.map(x=>x.id===p.id?{...x,name:v}:x));render()}},{l:'Cancel',c:'ghost'}])},
+ remove:el=>{const p=S.roster.find(x=>x.id===el.dataset.id);if(!p)return;modal(`<h3>Remove ${esc(p.name)}?</h3><p class="muted">Their past games and points stay in your history.</p>`,[{l:'Remove',c:'r',f:()=>{setRoster(S.roster.filter(x=>x.id!==p.id));sel.delete(p.id);render()}},{l:'Keep',c:'ghost'}])},
+ start:()=>{const ids=S.roster.filter(p=>sel.has(p.id)).map(p=>p.id);if(!ids.length||!api)return;const g={id:newId(),start:Date.now(),end:null,mode,players:ids,names:Object.fromEntries(ids.map(id=>[id,nameOf(id)])),events:[],scorer:me.uid,scorerName:me.name,updated:Date.now()};S.games[g.id]=g;write(api.createGame(g));tab='play';render();window.scrollTo(0,0)},
+ pt:el=>{const g=active();if(!g)return;const{id,t}=el.dataset;const ev={id:newId(),p:id,t,pts:T[t].pts,at:Date.now(),by:me.uid};g.events.push(ev);write(api.addEvent(g.id,ev));try{navigator.vibrate&&navigator.vibrate(t==='plane'?[40,40,80]:30)}catch(e){}
   render();const s=document.getElementById('sc-'+id);if(s){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}
-  toast(`<b>${T[t].call}</b>${esc(nameOf(id,g))} +${T[t].pts} · ${T[t].name}`)},
- undo:()=>{const g=active();if(!g||!g.events.length)return;const e=g.events.pop();touchGame(g);$('#toast').classList.remove('show');render();toast(`<b>Undone</b>${esc(nameOf(e.p,g))} −${e.pts}`)},
- end:()=>{const g=active();if(!g)return;modal(`<h3>End this game?</h3><p class="muted">Scores are saved to ${new Date(g.start).getFullYear()}'s standings.</p>`,[{l:'End game',c:'r',f:()=>{g.end=Date.now();touchGame(g);sel=null;showResult(g)}},{l:'Keep playing',c:'ghost'}])},
- delGame:el=>{const g=S.games[el.dataset.id];if(!g)return;modal(`<h3>Delete this game?</h3><p class="muted">${fmtD(g.start)} · its points come off the standings. This can't be undone.</p>`,[{l:'Delete',c:'r',f:()=>{S.games[g.id]={id:g.id,deleted:true,start:g.start,updated:Date.now()};dirty.add(g.id);persist();render()}},{l:'Cancel',c:'ghost'}])},
+  toast(`<b>${T[t].call}</b>${esc(nameOf(id,g))} +${T[t].pts} · ${T[t].name}`,true)},
+ undo:()=>{const g=active();if(!g||!g.events.length)return;const e=g.events.pop();write(api.removeEvent(g.id,e));$('#toast').classList.remove('show');render();toast(`<b>Undone</b>${esc(nameOf(e.p,g))} −${e.pts}`)},
+ takeover:()=>{const g=active();if(!g)return;g.scorer=me.uid;g.scorerName=me.name;write(api.updateGame(g.id,{scorer:me.uid,scorerName:me.name}));render();toast('<b>You\'re scoring</b>The buttons moved to this phone.')},
+ end:()=>{const g=active();if(!g)return;modal(`<h3>End this game?</h3><p class="muted">Scores are saved to ${new Date(g.start).getFullYear()}'s standings.</p>`,[{l:'End game',c:'r',f:()=>{g.end=Date.now();write(api.updateGame(g.id,{end:g.end}));sel=null;showResult(g)}},{l:'Keep playing',c:'ghost'}])},
+ delGame:el=>{const g=S.games[el.dataset.id];if(!g)return;modal(`<h3>Delete this game?</h3><p class="muted">${fmtD(g.start)} · its points come off the standings for everyone in the household. This can't be undone.</p>`,[{l:'Delete',c:'r',f:()=>{g.deleted=true;write(api.updateGame(g.id,{deleted:true}));render()}},{l:'Cancel',c:'ghost'}])},
+ renameH:()=>modal(`<h3>Rename household</h3><input type="text" id="hn" maxlength="32" value="${esc(H.name)}" aria-label="Household name" style="width:100%">`,[{l:'Save',c:'y',f:()=>{const v=$('#hn').value.trim();if(!v)return false;H.name=v;write(api.renameHousehold(v));render()}},{l:'Cancel',c:'ghost'}]),
+ copyCode:async()=>{const c=H&&H.inviteCode;if(!c)return;try{await navigator.clipboard.writeText(c);toast('<b>Copied</b>Send it to whoever you want to invite.')}catch(e){toast('<b>Your code is '+esc(c)+'</b>Copying isn\'t allowed here, so type it in.')}},
+ newCode:()=>modal('<h3>Make a new invite code?</h3><p class="muted">The old code stops working. People already in the household stay in.</p>',[{l:'New code',c:'y',f:()=>{write(api.newInvite(H.inviteCode))}},{l:'Cancel',c:'ghost'}]),
+ kick:el=>{const id=el.dataset.id,nm=H.memberNames[id];modal(`<h3>Remove ${esc(nm)}?</h3><p class="muted">They lose access to this household's games. You can invite them back later.</p>`,[{l:'Remove',c:'r',f:()=>{write(api.removeMember(id))}},{l:'Cancel',c:'ghost'}])},
+ leaveH:()=>modal(`<h3>Leave ${esc(H.name)}?</h3><p class="muted">You'll lose access to its games, but they stay with the household for everyone else.${H.members.length===1?' You\'re the only member, so nobody will be able to see these games.':''}</p>`,[{l:'Leave',c:'r',f:()=>{write(api.leaveHousehold())}},{l:'Stay',c:'ghost'}]),
  year:el=>{year=+el.dataset.y;slide=0;render()},
  who:el=>{who=el.dataset.id;render()},
  demoOn:()=>{demo=makeDemo();who=null;slide=0;render()},
  demoOff:()=>{demo=null;who=null;slide=0;render()},
- prev:()=>go(slide-1),next:()=>go(slide+1),
- signIn:()=>{window.PBAuth?window.PBAuth.signIn():toast('<b>Not set up yet</b>Add your Firebase settings to firebase-config.js')},
- signOut:()=>modal('<h3>Sign out?</h3><p class="muted">Games stay saved on this phone. They stop syncing until you sign in again.</p>',[{l:'Sign out',c:'r',f:()=>{window.PBAuth&&window.PBAuth.signOut()}},{l:'Cancel',c:'ghost'}])
+ prev:()=>go(slide-1),next:()=>go(slide+1)
 };
 function go(i){const wr=$('#wr');if(!wr)return;const c=wr.children.length;slide=Math.max(0,Math.min(c-1,i));wr.children[slide].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});document.querySelectorAll('.dots i').forEach((d,k)=>d.classList.toggle('on',k===slide))}
 function showResult(g){
@@ -444,50 +496,124 @@ function showResult(g){
  const rows=g.players.map(id=>[id,score(g,id)]).sort((a,b)=>b[1]-a[1]);
  render();
  modal(`<h3>${w.length===1?esc(nameOf(w[0],g))+' wins!':w.length>1?'It\'s a tie!':'Game over'}</h3>
-  <div class="feed" style="margin:8px 0">${rows.map(([id,s])=>`<li><span class="dot" style="background:${esc(colorOf(id))}"></span><b>${esc(nameOf(id,g))}</b><time style="font:400 22px 'Archivo Black'">${s}</time></li>`).join('')}</div>
+  <ul class="feed" style="margin:8px 0">${rows.map(([id,s])=>`<li><span class="dot" style="background:${esc(colorOf(id))}"></span><b>${esc(nameOf(id,g))}</b><time style="font:400 22px 'Archivo Black'">${s}</time></li>`).join('')}</ul>
   ${fresh.length?`<p><b>New achievements</b></p><ul class="feed">${fresh.map(f=>`<li>${ico(ACH.find(a=>a.id===f.a).ic)}<span><b>${esc(ACH.find(a=>a.id===f.a).n)}</b> · ${esc(nameOf(f.id,g))}</span></li>`).join('')}</ul>`:''}`,
   [{l:'Nice',c:'y'}]);
 }
 document.addEventListener('click',e=>{
- const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;if(tab!=='play'&&!demo)year=year||new Date().getFullYear();render();window.scrollTo(0,0);return}
+ const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;render();window.scrollTo(0,0);return}
  const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act]&&!el.disabled)A[el.dataset.act](el);
 });
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#ov').hidden=true;if(tab==='wrapped'&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){if(e.key==='ArrowRight')go(slide+1);if(e.key==='ArrowLeft')go(slide-1)}});
-setInterval(()=>{if(tab==='play'&&active()&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
-render();
+setInterval(()=>{if(auth==='in'&&tab==='play'&&active()&&$('#ov').hidden&&document.activeElement.tagName!=='INPUT'){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
+applyTheme();render();
+setTimeout(()=>{if(auth==='loading'&&!navigator.onLine)PB.setAuth('offline')},8000);
 }
+
 </script>
 <script src="firebase-config.js"></script>
 <script type="module">
 const cfg=window.FIREBASE_CONFIG;
-if(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE')){
+if(!cfg||!cfg.apiKey||String(cfg.apiKey).startsWith('PASTE')){PB.setAuth('unconfigured')}else{
  try{
   const V='10.14.1',B=`https://www.gstatic.com/firebasejs/${V}/`;
   const {initializeApp}=await import(B+'firebase-app.js');
   const {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence}=await import(B+'firebase-auth.js');
-  const {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDoc,getDocs,setDoc}=await import(B+'firebase-firestore.js');
+  const F=await import(B+'firebase-firestore.js');
+  const {doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,arrayUnion,arrayRemove,deleteField,writeBatch}=F;
   const app=initializeApp(cfg),auth=getAuth(app);
-  let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=initializeFirestore(app,{})}
+  let fs;
+  try{fs=F.initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch(e){fs=F.initializeFirestore(app,{ignoreUndefinedProperties:true})}
   await setPersistence(auth,browserLocalPersistence).catch(()=>{});
-  getRedirectResult(auth).catch(e=>PB.authError(e.code||e.message));
-  window.PBAuth={
-   async signIn(){const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))return signInWithRedirect(auth,p);if(!/cancelled|closed-by-user/.test(e.code||''))PB.authError(e.code||e.message)}},
-   signOut(){return signOut(auth)}
-  };
-  PB.configured();
-  onAuthStateChanged(auth,u=>{
-   if(!u){PB.detach();PB.configured();return}
-   const base=['users',u.uid];
-   PB.attach({
-    getRoster:async()=>{const s=await getDoc(doc(fs,...base,'meta','roster'));return s.exists()?s.data():null},
-    getGames:async()=>(await getDocs(collection(fs,...base,'games'))).docs.map(d=>({...d.data(),id:d.id})),
-    setRoster:o=>setDoc(doc(fs,...base,'meta','roster'),o),
-    setGame:g=>setDoc(doc(fs,...base,'games',g.id),g)
-   },u.displayName||u.email||'you');
+  getRedirectResult(auth).catch(e=>PB.error(e.code||e.message));
+
+  let user=null,hid=null,subs=[];
+  const stop=()=>{subs.forEach(u=>u());subs=[]};
+  const uname=()=>user.displayName||(user.email||'Player').split('@')[0];
+  const HK=()=>'punchbuggy.hid.'+user.uid;
+  const remember=h=>{try{localStorage.setItem(HK(),h)}catch(e){}};
+  const forget=()=>{try{localStorage.removeItem(HK())}catch(e){}};
+  const ALPH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const mkCode=()=>Array.from(crypto.getRandomValues(new Uint32Array(6)),x=>ALPH[x%ALPH.length]).join('');
+  const hRef=()=>doc(fs,'households',hid);
+  const gRef=id=>doc(fs,'households',hid,'games',id);
+
+  function kicked(){stop();hid=null;forget();setDoc(doc(fs,'users',user.uid),{householdId:null},{merge:true}).catch(()=>{});PB.needHousehold()}
+  function listen(h){
+   stop();hid=h;remember(h);
+   subs.push(onSnapshot(hRef(),s=>{
+    if(!s.exists()){kicked();return}
+    const d=s.data();if(!(d.members||[]).includes(user.uid)){kicked();return}
+    PB.household({...d,id:s.id});
+   },e=>{if(e.code==='permission-denied')kicked();else console.error(e)}));
+   subs.push(onSnapshot(collection(fs,'households',h,'games'),{includeMetadataChanges:true},
+    s=>PB.games(s.docs.map(d=>({...d.data(),id:d.id})),s.metadata.hasPendingWrites),
+    e=>{if(e.code!=='permission-denied')console.error(e)}));
+  }
+
+  PB.bind({
+   async signIn(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    try{await signInWithPopup(auth,p)}catch(e){const c=e.code||'';
+     if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c))return signInWithRedirect(auth,p);
+     if(!/cancelled|closed-by-user/.test(c))PB.error(c==='auth/unauthorized-domain'?'This website address isn\'t on Firebase\'s authorized domains list.':c||e.message)}},
+   signOut(){stop();return signOut(auth)},
+
+   async createHousehold(name,legacy){
+    const ref=doc(collection(fs,'households'));hid=ref.id;
+    // gather games and players from this phone and from the earlier single-account version
+    const games={},roster={};
+    const add=g=>{if(!g||!g.id||g.deleted)return;const l=games[g.id];if(!l||(g.updated||0)>(l.updated||0))games[g.id]=g};
+    (legacy.roster||[]).forEach(p=>roster[p.id]=p);(legacy.games||[]).forEach(add);
+    try{const r=await getDoc(doc(fs,'users',user.uid,'meta','roster'));if(r.exists())(r.data().players||[]).forEach(p=>{if(!roster[p.id])roster[p.id]=p})}catch(e){}
+    try{(await getDocs(collection(fs,'users',user.uid,'games'))).docs.forEach(d=>add({...d.data(),id:d.id}))}catch(e){}
+    const code=mkCode();
+    await setDoc(ref,{name,owner:user.uid,members:[user.uid],memberNames:{[user.uid]:uname()},roster:Object.values(roster),inviteCode:code,created:Date.now()});
+    await setDoc(doc(fs,'invites',code),{hid:ref.id,created:Date.now()});
+    const list=Object.values(games);
+    for(let i=0;i<list.length;i+=400){const b=writeBatch(fs);
+     list.slice(i,i+400).forEach(g=>b.set(doc(fs,'households',ref.id,'games',g.id),{...g,events:(g.events||[]).map((e,k)=>({id:e.id||(g.id+'-'+k),p:e.p,t:e.t,pts:e.pts,at:e.at,by:e.by||user.uid})),scorer:g.scorer||user.uid,scorerName:g.scorerName||uname(),updated:Date.now()}));
+     await b.commit()}
+    await setDoc(doc(fs,'users',user.uid),{householdId:ref.id},{merge:true});
+    listen(ref.id);
+   },
+   async joinHousehold(raw){
+    const code=raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    let inv;try{inv=await getDoc(doc(fs,'invites',code))}catch(e){throw new Error('Check your connection and try again.')}
+    if(!inv.exists())throw new Error('That code doesn\'t match a household. Check it and try again.');
+    const h=inv.data().hid;
+    await updateDoc(doc(fs,'households',h),{members:arrayUnion(user.uid),['memberNames.'+user.uid]:uname(),joinCode:code});
+    await setDoc(doc(fs,'users',user.uid),{householdId:h},{merge:true});
+    listen(h);
+   },
+   async leaveHousehold(){const h=hid;stop();hid=null;forget();
+    await updateDoc(doc(fs,'households',h),{members:arrayRemove(user.uid),['memberNames.'+user.uid]:deleteField()});
+    await setDoc(doc(fs,'users',user.uid),{householdId:null},{merge:true});PB.needHousehold()},
+   removeMember:uid=>updateDoc(hRef(),{members:arrayRemove(uid),['memberNames.'+uid]:deleteField()}),
+   renameHousehold:name=>updateDoc(hRef(),{name}),
+   async newInvite(old){const code=mkCode();await setDoc(doc(fs,'invites',code),{hid,created:Date.now()});await updateDoc(hRef(),{inviteCode:code});if(old)deleteDoc(doc(fs,'invites',old)).catch(()=>{})},
+   setRoster:r=>updateDoc(hRef(),{roster:r,rosterUpdated:Date.now()}),
+   createGame:g=>setDoc(gRef(g.id),g),
+   addEvent:(gid,ev)=>updateDoc(gRef(gid),{events:arrayUnion(ev),updated:Date.now()}),
+   removeEvent:(gid,ev)=>updateDoc(gRef(gid),{events:arrayRemove(ev),updated:Date.now()}),
+   updateGame:(gid,patch)=>updateDoc(gRef(gid),{...patch,updated:Date.now()})
   });
- }catch(e){console.error('Firebase failed to load',e)}
+
+  onAuthStateChanged(auth,async u=>{
+   stop();user=u;hid=null;
+   if(!u){PB.signedOut();return}
+   PB.signedIn({uid:u.uid,name:uname(),email:u.email||''});
+   let cached=null;try{cached=localStorage.getItem(HK())}catch(e){}
+   if(cached)listen(cached);
+   try{
+    const s=await getDoc(doc(fs,'users',u.uid));const h=s.exists()?s.data().householdId:null;
+    if(h&&h!==hid)listen(h);else if(!h){stop();hid=null;forget();PB.needHousehold()}
+   }catch(e){if(!cached)PB.needHousehold()}
+  });
+ }catch(e){console.error('Firebase failed to load',e);PB.setAuth('offline')}
 }
+
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>

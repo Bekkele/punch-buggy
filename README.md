@@ -2,7 +2,7 @@
 
 A scorekeeping app for the car game. One person keeps score, and the app tracks game scores, yearly standings, achievements and a year-end Wrapped.
 
-It works without any setup and saves on the phone. Follow parts B and C to back up your games and sync them between phones with a free Firebase database.
+It uses a free Firebase database for sign-in, backup and live sync between phones (parts B and C).
 
 ## A. Put it on GitHub Pages (about 5 minutes)
 
@@ -26,6 +26,14 @@ It works without any setup and saves on the phone. Follow parts B and C to back 
 2. Wait a minute, then reload the site. A **Sign in with Google** button now appears at the bottom of the Play screen.
 
 The config values are meant to be public. The database rules from step B5 are what keep your data private.
+
+## Households
+
+Sign-in is required. The first time you sign in, you either start a household or join one with an invite code. Everyone in a household shares the same players, games, standings, achievements and Wrapped.
+
+- Find your invite code at the bottom of the Play screen.
+- Whoever starts a game is the scorekeeper. Other members see the score live, and can tap **Take over scoring** to move the buttons to their phone.
+- When you update the app, paste the latest `firestore.rules` into Firebase (Firestore → Rules → Publish).
 
 ## On your phone
 
