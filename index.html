@@ -86,6 +86,12 @@ input[type=text]{flex:1;min-height:48px;border:2px solid var(--line);background:
 .rules{display:grid;gap:8px}
 .rule{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:12px}
 .rule svg{width:72px;height:36px}
+/* each vehicle in the rules moves its own way */
+.veh{transform-origin:50% 90%;overflow:visible}
+.v-car{animation:vCar .42s ease-in-out infinite alternate}@keyframes vCar{to{transform:translateY(-3px) rotate(-1deg)}}
+.v-beetle{animation:vBeetle .5s cubic-bezier(.5,0,.5,1) infinite alternate}@keyframes vBeetle{to{transform:translateY(-4px) rotate(-3deg)}}
+.v-truck{animation:vTruck .9s steps(2) infinite}@keyframes vTruck{50%{transform:translateY(-2px)}}
+.v-plane{transform-origin:50% 50%;animation:vPlane 2.4s ease-in-out infinite alternate}@keyframes vPlane{from{transform:translateY(3px) rotate(2deg)}to{transform:translateY(-4px) rotate(-3deg)}}
 .rule b{display:block}.pts{font-family:"Archivo Black";font-size:22px;white-space:nowrap}
 </style>
 <style>
@@ -438,7 +444,7 @@ function statsFor(gs){
 }
 
 /* ---------- gate screens ---------- */
-const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ico(t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>`;
+const rulesCard=()=>`<div class="card rules">${TK.map(t=>`<div class="rule">${ico(t,'veh v-'+t)}<div><b>${T[t].name}</b><span class="muted">Shout “${T[t].call}”</span></div><span class="pts">+${T[t].pts}</span></div>`).join('')}</div>`;
 const first=()=>((me&&me.name)||'Player').split(' ')[0];
 function vGroupForms(isFirst){
  const l=isFirst?legacy():{games:[]},ln=l.games.filter(g=>!g.deleted).length;
@@ -662,7 +668,7 @@ function vWrapped(){
 const OB_V=3,OBK='punchbuggy.onboarding';
 const OB=[
  {art:'<img src="logo.svg" alt="" class="ob-logo">',t:'Welcome to Punch Buggy',p:'The road-trip game where every yellow vehicle counts. Spot one, shout the call first, and score.'},
- {art:`<div class="ob-icons">${['car','beetle','truck','plane'].map(t=>`<div>${ico(t)}<b>+${T[t].pts}</b></div>`).join('')}</div>`,t:'Four ways to score',p:'Yellow car +1 and Beetle +10: shout “Punch buggy!”. Yellow truck +1: “Buggy punch!”. Yellow plane +20: “Sky buggy!”.'},
+ {art:`<div class="ob-icons">${['car','beetle','truck','plane'].map(t=>`<div>${ico(t,'veh v-'+t)}<b>+${T[t].pts}</b></div>`).join('')}</div>`,t:'Four ways to score',p:'Yellow car +1 and Beetle +10: shout “Punch buggy!”. Yellow truck +1: “Buggy punch!”. Yellow plane +20: “Sky buggy!”.'},
  {art:'<div class="ob-big">2+</div>',t:'One scorekeeper, two or more players',p:'Whoever starts the game keeps score for everyone. The others watch the score live on their phones and can tap Take over scoring when you switch drivers.'},
  {art:'<div class="ob-code">K7P2QM</div>',t:'Groups are leagues',p:'A group is the people you usually play with. It keeps its own standings, achievements and Wrapped. Share its invite code and everyone who joins becomes a player. Most people need just one, but you can start another for a big trip.'},
  {art:`<div class="ob-icons">${ico('plane')}</div>`,t:'Achievements and Wrapped',p:'Unlock 16 achievements as you play. When the year ends, Wrapped appears with your full year, monthly recaps, and My year across every group.'}];
